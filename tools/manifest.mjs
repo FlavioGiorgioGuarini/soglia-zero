@@ -9,6 +9,7 @@ const files={
   'src/puzzles.css':'Puzzle graphics and animation',
   'src/story.ts':'Original narrative and mechanics. Chapter names refer to Orbit Orbit',
   'src/main.ts':'On-screen controls, chapter direction and vector marks',
+  'src/disc.ts':'Fictional disc serials, rotary alignment and handwritten notes',
   'src/audio.ts':'Web Audio effects, no sampled recordings',
   'src/style.css':'Interface graphics, system fonts',
   'index.html':'Inline SVG icon and document shell',

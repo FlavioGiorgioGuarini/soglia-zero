@@ -1,6 +1,6 @@
 export const chapters = [
   ['Fluttuo, orbito', 'Stazione di trasmissione', 0x7fe3e9, 0xff793e,
-    'Un disco gira a vuoto nella tua capsula. Sulla busta, a matita, c’è il tuo numero di matricola. Dal solco arriva una voce. «Mi senti ancora?»',
+    'Un disco gira a vuoto nella tua capsula. Sulla busta, a matita, c’è la tua matricola, 071. Dal solco arriva una voce. «Mi senti ancora?»',
     'Sotto il fruscio compare una firma. NODO. Qualcuno ha spedito il disco prima che esistesse la stazione.'],
   ['Il pianeta delle idee', 'Fonderia del pensiero', 0x91f58a, 0xe9b864,
     'Qui un pensiero si solidifica appena lo pronunci. Ho pensato a casa. La fonderia ha prodotto una porta senza muro.',

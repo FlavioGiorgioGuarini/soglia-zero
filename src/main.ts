@@ -1,6 +1,7 @@
 import './style.css'
 import * as T from 'three'
 import {World} from './world'
+import {deck,serial} from './disc'
 import {Sound} from './audio'
 import {chapters, bosses, stations, fresh, blank, restore, pad, code} from './story'
 import {clues,puzzle} from './puzzles'
@@ -15,6 +16,7 @@ let volatile=false
 function read(key:string){try{return localStorage.getItem(key)}catch{volatile=true;return null}}
 function write(key:string,v:unknown){try{localStorage.setItem(key,JSON.stringify(v))}catch{volatile=true}}
 let save=restore(read(storageKey))
+let records=(Number(read(storageKey+'.records'))||0)&16383
 const settings={volume:45,quality:innerWidth<600?0:1,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,crt:false,blur:false,speed:5}
 try{
   const s=JSON.parse(read(storageKey+'.options')||'{}')
@@ -86,7 +88,7 @@ function menu(){
     <h1 aria-label="Soglia Zero"><span>SOGLIA</span><span>ZER<em>O</em></span></h1>
     <nav>${cont}${btn('new',l?'Nuova partita':'Inizia il viaggio',l?'':'primary')}
     ${btn('levels','Capitoli <small>01 — 14</small>')}${btn('settings','Impostazioni')}${btn('credits','Crediti')}</nav></div>
-    <footer><span class="dot"></span> ${volatile?'SESSIONE TEMPORANEA':'SISTEMA ONLINE'} <i></i> CONCEPT INDIPENDENTE　/　1.0</footer>
+    <footer><span class="dot"></span> ${volatile?'SESSIONE TEMPORANEA':location.protocol==='file:'?'COPIA OFFLINE':'SISTEMA ONLINE'} <i></i> CONCEPT INDIPENDENTE　/　1.0</footer>
     <aside><div class="bars"></div>TX • 071<br><b>NUCLEO DEL RUMORE</b></aside></div>`)
 }
 function levels(){
@@ -149,10 +151,21 @@ function explore(){
     <div class="keys">WASD　Muovi　 /　 Trascina　Guarda　 /　 E　Usa　 /　 M　Mouse　 /　 Esc　Pausa</div>
     ${btn('use','E','interact')}</section>`)
   near=-1
+  hud()
   if(volatile)notify('Salvataggio non disponibile in questo browser')
+  else if(n===1&&!run.mask&&!(records&1))notify('In Indizi trovi anche il disco e il manoscritto.',3.1)
 }
 function archive(){
-  panel('archive','Archivio',clues[n-1].map((c,i)=>`<p><b>${pad(i+1)}　${labels[i]}</b><br>${run.mask&(1<<i)?c:'Segnale da recuperare'}</p>`).join('')+btn('resume','Torna alla stazione','primary'))
+  panel('archive','Archivio',clues[n-1].map((c,i)=>`<p><b>${pad(i+1)}　${labels[i]}</b><br>${run.mask&(1<<i)?c:'Segnale da recuperare'}</p>`).join('')+btn('disc', '◉　Disco e manoscritto <small>'+count(records)+'/14</small>')+btn('resume','Torna alla stazione','primary'))
+}
+function vinyl(){
+  panel('disc','Frequenza '+serial(n),'<div id="deck"></div>'+btn('archive','←　Indizi','back')+btn('resume','Torna alla stazione'))
+  const bit=1<<(n-1)
+  cleanup=deck($('deck'),n,!!(records&bit),()=>{
+    records|=bit
+    write(storageKey+'.records',records)
+    audio.effect('get')
+  },()=>audio.ping(120,.095,60))
 }
 function pause(){
   if(!['explore','alarm','boss'].includes(screen))return
@@ -252,7 +265,7 @@ function ending(){
   const score=save.runs.reduce((a,r)=>a+r.choice,0)
   const text=score>0?'Le voci si sovrappongono fino a formare una piazza. In mezzo, fra migliaia di passi, distingui il tuo.':'Lasci che una sola voce arrivi in fondo alla frase. Sul molo, una bambina appoggia l’orecchio al disco e sorride.'
   view('ending',`<div class="letter"><div class="caption"><div class="eyebrow">LATO B　/　${count(save.completed)} DI 14 TRACCE</div><h2>${score>0?'La piazza':'Il solco'}</h2>
-  <p>${text} NODO spegne il filtro. Per la prima volta, tra due voci, il silenzio ha spazio.</p>
+  <p>${text} NODO spegne il filtro. Per la prima volta, tra due voci, il silenzio ha spazio. ${records===16383?'Sul bordo del disco ritrovi, finalmente, la tua calligrafia.':''}</p>
   ${btn('credits','Titoli di coda','primary')}${btn('levels','Capitoli')}</div></div>`)
   audio.effect('gate')
 }
@@ -281,13 +294,14 @@ async function action(a:string){
         return
       }
       return start(1)
-    case 'erase':save=blank();return start(1)
+    case 'erase':records=0;write(storageKey+'.records',0);save=blank();return start(1)
     case 'continue':return start(save.last)
     case 'again':return start(n,true)
     case 'restart':panel('confirm','Riavvia capitolo',`<p>Vuoi ricominciare questa traccia dall’inizio? Gli altri capitoli rimangono salvati.</p>${btn('again','Ricomincia','primary')}`,'resume');return
     case 'pause':pause();return
     case 'resume':resume();return
     case 'archive':archive();return
+    case 'disc':vinyl();return
     case 'enter':explore();return
     case 'skip':run.phase='echo';checkpoint();boss();return
     case 'share':case 'keep':run.choice=a==='share'?1:-1;openGate();return
@@ -321,7 +335,8 @@ ui.addEventListener('input',e=>{
   apply()
 })
 function back(){
-  if(screen==='pause'||screen==='archive'||screen==='puzzle')doAction('resume')
+  if(screen==='disc')archive()
+  else if(screen==='pause'||screen==='archive'||screen==='puzzle')doAction('resume')
   else if(screen==='alarm')doAction('skip')
   else if(screen==='settings')doAction('apply')
   else if(screen==='explore'||screen==='boss')pause()
@@ -532,7 +547,7 @@ function frame(ms:number){
     if(messageTime>0&&(messageTime-=dt)<=0)$('toast').classList.remove('on')
     if(screen==='alarm'&&elapsed>8)doAction('skip')
     if(screen==='transit'&&elapsed>1.65)recap()
-    if(['pause','settings','puzzle','levels','credits','archive','recap','confirm'].includes(screen)&&elapsed>.25){
+    if(['pause','settings','puzzle','levels','credits','archive','disc','recap','confirm'].includes(screen)&&elapsed>.25){
       requestAnimationFrame(frame)
       return
     }

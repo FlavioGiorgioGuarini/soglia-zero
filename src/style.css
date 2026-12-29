@@ -162,3 +162,26 @@ input[type=range]{width:44%}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .reduced *{transition:none!important;animation:none!important}
 .pattern span.matched{background:var(--accent);color:var(--black)}
+/* A matching serial on the sleeve and spinning label unlocks a margin note. */
+.turntable{height:210px;width:210px;position:relative;margin:10px auto 15px}
+.turntable:after{position:absolute;content:'';top:-6px;left:calc(50% - 8px);border-left:8px solid transparent;border-right:8px solid transparent;border-top:14px solid var(--orange)}
+.disc{height:100%;width:100%;border-radius:50%;border:2px solid #536167;background:repeating-radial-gradient(circle,transparent 0 3px,#becddd22 3px 4px),conic-gradient(#020a10,#36444c 15%,#050a11 28%,#020a10 48%,#36444c 65%,#030811 76%,#020a10);box-shadow:0 6px 16px #000a;position:relative;transition:transform .28s}
+.disc span{position:absolute;inset:0;text-align:center;padding:11px 0;font-weight:bold;font-size:15px}
+.disc strong{position:absolute;inset:30%;border-radius:50%;background:var(--accent);color:#06151e;display:grid;place-items:center;text-align:center;line-height:1.04;font-size:11px;letter-spacing:.13em}
+.slip{display:grid;grid-template-columns:1fr auto;align-items:center;color:#191d21;background:#eadbb8;padding:12px 17px;transform:rotate(-1deg);box-shadow:3px 4px 1px #0005}
+.slip b{font-size:20px;color:#96391f}
+.slip div{grid-column:span 2;font:italic 18px/1.26 Georgia,serif}
+.transport{display:flex;gap:8px;margin:12px 0}
+.transport[hidden]{display:none}
+.transport button{justify-content:center;min-height:48px;width:52px}
+.transport .primary{flex:1}
+.transport .primary:after{display:none}
+#groove{font-size:14px;margin-top:12px;color:var(--accent)}
+#groove.engraved{padding:10px;font:18px/1.45 Georgia,serif;border-left:2px solid var(--accent)}
+[data-screen=disc] h2{font-size:32px}
+@media(max-height:600px) and (max-width:430px){
+  .home .key{min-height:44px}
+  .home{background:linear-gradient(90deg,#03131ef2,transparent 110%),linear-gradient(0deg,#020b11d1,transparent 75%)}
+  .mast{margin:auto 0 10px}
+  .transport .primary{font-size:11px}
+}

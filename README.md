@@ -4,6 +4,8 @@ Una capsula in orbita. Una busta numerata, un disco e una voce interrotta. Esplo
 
 Avventura 3D indipendente in italiano, in 14 capitoli. La proposta accosta *Attraverso l’odio* di Othelloman e *Orbit Orbit* di Caparezza. Le due opere restano distinte. I titoli dei capitoli seguono *Orbit Orbit*. Questa interpretazione non ufficiale usa un racconto originale, senza riprodurre tavole, registrazioni, testi musicali o filmati degli artisti.
 
+[Apri il gioco su GitHub Pages](https://flaviogiorgioguarini.github.io/soglia-zero/)
+
 ## Giocare
 
 Apri con un browser recente con WebGL 2 e accelerazione grafica attiva. Inizia il viaggio oppure seleziona un capitolo. Raccogli tre segnali, esamina gli indizi, attiva la console e attraversa la soglia. Nei capitoli 01, 04, 07, 11 e 14 affronti anche il Nucleo. Le scelte modificano il colore del passaggio e la conclusione. Ogni capitolo recuperato aggiunge una perla all’anello.
@@ -17,6 +19,8 @@ Apri con un browser recente con WebGL 2 e accelerazione grafica attiva. Inizia i
 | Archivio, pausa | I, Esc |
 | Rispondere al Nucleo | 1, 2, 3 oppure i pulsanti a schermo |
 | Controller standard, se disponibile | Leve per muoversi e guardare, A per usare, X per raggiungere, Y per leggere, croce per navigare, Start per il menu |
+
+Scegli **Indizi → Disco e manoscritto** per un percorso facoltativo. Allinea il numero della nota al triangolo sul vinile e premi **Leggi il solco**. Ogni capitolo contiene un messaggio diverso. I numeri sono inventati per il gioco.
 
 Premi Indizio due volte per leggere la soluzione di un enigma. Il salvataggio locale conserva l’ultimo capitolo, i segnali, le fasi dei confronti e i capitoli completati. La posizione precisa, le singole mosse di un enigma e le sequenze parziali si azzerano quando lasci la scena. I progressi restano nel browser in uso. Il file offline può avere un salvataggio separato. Alcune modalità private non conservano i dati.
 
