@@ -3,6 +3,7 @@ import {Score} from './score'
 
 export const trackNames=Array.from({length:14},(_,i)=>String(i+1).padStart(2,'0'))
 export class Sound{
+  showSingers=true
   score=new Score()
   ctx?:AudioContext
   master?:GainNode

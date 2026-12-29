@@ -62,6 +62,7 @@ export class Sequence{
   get status(){return this.mark}
   get panel(){return this.page}
   get elapsed(){return this.time-this.origin}
+  get remaining(){return this.active?1-this.age/this.delay:0}
   get age(){return this.time-this.fired}
   trigger(s:Stage){
     if(!this.page||this.queued||this.mark||s.sound.song?.paused||s.sound.song?.ended)return
@@ -129,7 +130,7 @@ export class Sequence{
       }
       // A slanted panel breaks into the scene for the first two beats.
       const slide=1-min(1,k*6,max(0,2.4-k)*4)
-      if(slide<1){
+      if(slide<1&&!s.sound.showSingers){
         c.save();c.translate(round(420+230*slide),91)
         c.beginPath();c.moveTo(28,0);c.lineTo(220,0);c.lineTo(220,137);c.lineTo(0,137);c.closePath()
         c.clip()
@@ -138,10 +139,6 @@ export class Sequence{
         c.restore()
       }
     }
-    const label={magnet:'ATTRAZIONE',blast:'ONDA D’URTO',shield:'SCUDO',double:'PUNTI ×2'}[this.power||'double']
-    s.label(label,326,80,10,a)
-    s.rect(276,86,100,2,'#19152c')
-    s.rect(276,86,100*(1-k/this.delay),2,a)
     c.restore()
   }
 }
@@ -245,8 +242,8 @@ export function paintStory(c:C,p:Panel,t:number,reduced=false,beat=0,voice=0,hig
   const drift=round(2*sin(k*2)-b*3)
   const pose=reduced?'idle':act?'attack':actor==='ship'?'idle':'talk'
   if(actor==='speaker')speaker(c,x,40,k,reduced?0:voice,1.3)
-  else sprite(c,actor,x,(actor==='ship'?57:actor==='pearl'||actor==='idea'||actor==='enemy'?61:79)+drift,k,pose,flip,
-    ['darktar','pater','ozmoroth','ship','soldier','captain'].includes(actor)?1.05:actor==='pearl'||actor==='idea'||actor==='enemy'?1.7:1.19,reduced?0:voice>.02?voice:-1)
+  else sprite(c,actor,x,(actor==='ship'?57:actor==='pearl'||actor==='enemy'?61:79)+drift,k,pose,flip,
+    ['darktar','pater','ozmoroth','ship','soldier','captain'].includes(actor)?1.05:actor==='pearl'||actor==='enemy'?1.7:actor==='idea'?1.1:1.19,reduced?0:voice>.02?voice:-1)
   c.fillStyle=lit
   for(let j=0;j<4;j++){
     const u=j%2?155:3,y=j>1?75:3

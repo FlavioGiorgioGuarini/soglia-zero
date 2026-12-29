@@ -59,3 +59,14 @@
   body:not(.reduced) #storyAction:not([data-mark="1"]) strong{animation:invite 1.4s steps(6) infinite alternate}
   @keyframes invite {from{color:#fff3dc}to{color:#72faff}}
 }
+
+body:has([data-screen=play]) #toast{top:auto;bottom:9.3%;font-size:clamp(11px,1vw,15px);padding:4px 10px;pointer-events:none}
+@media (max-aspect-ratio:1/1){body:has([data-screen=play]) #toast{bottom:22%}}
+@media (max-height:580px) and (orientation:landscape), (min-aspect-ratio:1/1) and (max-width:970px){
+  body:has([data-screen=play]) #toast{bottom:3%;max-width:41vw;text-align:center}
+  #storyAction em{font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+  #storyAction>span{min-width:0}
+  #storyAction canvas{min-height:0}
+  #storyAction{grid-template-columns:20% 1fr}
+  #storyAction>span{padding:2px 6px}
+}

@@ -69,7 +69,7 @@ async function traverse(n,tag){
   const flight=[1,7,8,12,13].includes(n)
   const pxPerSecond=242, flySpeed=274
   const crossing=x=>(x-64)*1000/pxPerSecond
-  let elapsed=0,altitude=210
+  let elapsed=0,altitude=264
   const until=async stop=>{
     const goal=Math.round(stop)
     assert(goal>=elapsed,'Conflicting input timing')

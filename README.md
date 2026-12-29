@@ -12,7 +12,11 @@ Dopo l’enigma e gli eventuali combattimenti, segui la musica fino all’ultima
 
 Ogni traccia ha otto vignette animate. Premi X, B sul gamepad o tocca la vignetta per attivarla sul battito e guadagnare 250 punti. A seconda della scena puoi attirare le note, respingere ostacoli, ottenere uno scudo o raddoppiare i punti per qualche secondo. Puoi rivedere le scene da Indizi → Vignette e a fine capitolo.
 
-Usa Esc per la pausa, I per gli indizi. Il salvataggio locale conserva gli oggetti, la fase, i punti e la posizione nella traccia. Riprendi torna al checkpoint. Scegliendo direttamente un capitolo cominci dalla sua introduzione. La versione 3 tiene separati i salvataggi dalle due edizioni precedenti. Opzioni per volume, muto, movimento ridotto e CRT. La copertina animata si adatta alla finestra. La superficie di gioco Canvas 640 × 360 viene ingrandita a fattori interi dove lo spazio lo consente. Su telefoni piccoli prova l’orientamento orizzontale.
+Usa Esc per la pausa, I per gli indizi. Il salvataggio locale conserva gli oggetti, la fase, i punti e la posizione nella traccia. Riprendi torna al checkpoint. Scegliendo direttamente un capitolo cominci dalla sua introduzione. La versione 3 tiene separati i salvataggi dalle due edizioni precedenti. Opzioni per volume, muto, movimento ridotto e CRT. La copertina animata si adatta alla finestra. La superficie di gioco Canvas 640 × 360 si adatta alla finestra senza deformare la scena. Puoi scegliere la scala intera dei pixel nelle opzioni. Su telefoni piccoli prova l’orientamento orizzontale.
+
+## Volti e versi a tempo
+
+Caparezza canta sullo sfondo di tutti i livelli. A turno risponde un personaggio del fumetto. I ruoli sono una scelta di regia. I volti seguono l’intensità della voce isolata dal brano, con un campionamento ogni 20 ms. Il punto rosso segue la parola stimata nella nuvoletta. Le frasi disponibili sono estratti trascritti dalle registrazioni fornite. Nei passaggi strumentali o privi di una trascrizione affidabile compaiono note animate. Le parole e i loro tempi possono contenere imprecisioni. Se carichi audio locale, le parole dell’album vengono disattivate. Puoi nascondere i volti e i versi da Opzioni e audio → Volti e versi a tempo.
 
 ## Audio e diritti
 
@@ -25,6 +29,8 @@ Per la sola preparazione locale usa `sh tools/import-audio.sh 01 /percorso/maste
 Node 24. Esegui `npm ci --ignore-scripts`, `npm run dev`, `npm test`, `npm run build`. Per giocare offline copia tools/local.mjs e tools/launch.command nella cartella dist e apri launch.command su Mac con Node installato tramite Homebrew. Il lanciatore locale usa la stessa cartella dist tramite Node su 127.0.0.1. La pipeline Pages pubblica dist dopo ogni push riuscito su main. Il tag v2.0.0 conserva la versione a 14 capitoli.
 
 Per il test della durata usa `node tools/duration-qa.mjs chromium http://127.0.0.1:4173/ .local/duration`. Il collaudo salta a metà e verso la fine di ogni brano e aspetta la conclusione effettiva del file. Aggiungi `--realtime` per l’ascolto integrale. I controlli in `npm test` convalidano anche la corrispondenza tra i 14 capitoli e i file audio tramite impronte SHA-256.
+
+Il test `node tools/singers-qa.mjs chromium http://127.0.0.1:4173/ .local/singers` confronta in ogni livello una sequenza di fotogrammi del labiale e la parola evidenziata con la traccia temporale al tempo audio del lettore. Non valuta la correttezza linguistica della trascrizione.
 
 Il comando `node tools/story-qa.mjs chromium http://127.0.0.1:4173/ .local/story` prova le 112 vignette. Avanza la posizione dei brani solo per il collaudo, attiva ciascuna scena con X o con il mouse e confronta i fotogrammi e i salvataggi.
 

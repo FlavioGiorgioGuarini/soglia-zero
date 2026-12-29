@@ -51,3 +51,20 @@ for(const [key,figures] of Object.entries(cameos)){
   assert(figures.length>0&&figures.length<=2)
 }
 console.log('PASS 112 interactive comic spreads · '+Object.keys(cameos).length+' with secondary figures')
+import {lyrics} from '../src/lyrics.ts'
+assert.equal(Object.keys(lyrics).length,14)
+let lines=0,words=0
+for(const [i,t] of tracks.entries()){
+  const song=lyrics[i+1]
+  assert(song.length>0,t.song)
+  let last=0
+  for(const [a,b,text,marks] of song){
+    assert(a>=last&&b>a&&b<=t.duration+.02,t.song+' '+a)
+    assert(text.length>0&&text.length<=29&&!/[\[\]<>]/.test(text))
+    assert.equal(text.split(' ').length,marks.length)
+    assert.equal(marks[0],a)
+    assert(marks.every((x,j)=>x<b&&(!j||x>marks[j-1])))
+    last=b;lines++;words+=marks.length
+  }
+}
+console.log('PASS 14 lyric timelines · '+lines+' phrases · '+words+' word markers')

@@ -40,12 +40,16 @@ function read(){
   return empty()
 }
 let db=read()
-const settings={dynamic:true,volume:55,muted:false,crt:false,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches}
+const settings={integer:false,singers:true,dynamic:true,volume:55,muted:false,crt:false,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches}
 const config=load(key+'.settings')
 if(config&&Number.isFinite(config.volume)&&config.volume>=0&&config.volume<=100){
+  settings.integer=!!config.integer
+  settings.singers=config.singers!==false
   settings.dynamic=config.dynamic!==false;settings.volume=config.volume;settings.muted=!!config.muted;settings.crt=!!config.crt;settings.reduced=!!config.reduced
 }
 function mix(){
+  size()
+  sound.showSingers=settings.singers
   sound.score.amount=settings.dynamic?1:0;sound.volume=settings.volume/100;sound.muted=settings.muted;sound.mix()
   document.body.classList.toggle('crt',settings.crt)
   document.body.classList.toggle('reduced',settings.reduced)
@@ -106,15 +110,15 @@ function levels(){
   panel('levels','Scegli il capitolo',`<div class="levels">${comic.map((p,i)=>btn('level'+(i+1),`<b>${pad(i+1)}</b><span>${p.title}<small>${p.song}</small></span>${db.complete&(1<<i)?'✓':db.runs[i].mask?'◐':''}`)).join('')}</div>`,'menu')
 }
 function credits(){
-  panel('credits','Titoli di coda',`<p>Orbit Orbit · v3.4.0<br>Un gioco di Flavio Giorgio Guarini<br>Realizzazione assistita da Codex</p>
+  panel('credits','Titoli di coda',`<p>Orbit Orbit · v3.5.0<br>Un gioco di Flavio Giorgio Guarini<br>Realizzazione assistita da Codex</p>
   <p>Adattamento indipendente da <i>Orbit Orbit</i> di Caparezza, edito da Sergio Bonelli Editore. Il percorso del disco e del manoscritto è ispirato ad <i>Attraverso l’odio</i> di Othelloman.</p>
   <p>Soggetto e sceneggiatura del fumetto di Caparezza. Disegni di Laura Camelli, Sergio Gerasi, Nicola Mari, Renato Riccio, Stefano Tamiazzo, Riccardo Torti e Yi Yang. Copertina e design di Matteo De Longis. Copertine interne di Marco Nizzoli.</p>
   <p>Dialoghi riscritti, grafica pixel originale e suoni Web Audio. Copertina adattata in pixel art e fondali aggiuntivi creati con Higgsfield. Musiche originali incluse. Orbit Orbit di Caparezza. Proposta non ufficiale.</p>${btn('menu','Menu principale','primary')}${btn('levels','Capitoli')}`)
 }
 function options(){
-  const box=(k:'muted'|'crt'|'reduced'|'dynamic',label:string)=>`<label>${label}<input type="checkbox" name="${k}" ${settings[k]?'checked':''}></label>`
+  const box=(k:'integer'|'singers'|'muted'|'crt'|'reduced'|'dynamic',label:string)=>`<label>${label}<input type="checkbox" name="${k}" ${settings[k]?'checked':''}></label>`
   panel('settings','Opzioni e audio',`<label>Volume <input type="range" min="0" max="100" value="${settings.volume}" name="volume"></label>
-   ${box('muted','Silenzioso')}${box('dynamic','Mix dinamico voce e base')}${box('crt','Scansione CRT')}${box('reduced','Movimento ridotto')}
+   ${box('muted','Silenzioso')}${box('dynamic','Mix dinamico voce e base')}${box('singers','Volti e versi a tempo')}${box('integer','Scala intera dei pixel')}${box('crt','Scansione CRT')}${box('reduced','Movimento ridotto')}
    ${btn('test','Prova effetti')}
    <label>Sostituisci più brani <input type="file" id="album" accept="audio/*" multiple></label>
    <small>Musiche già incluse. Per sostituirle usa i titoli dei brani o i file da 01 a 14. I file restano sul tuo dispositivo.</small>
@@ -322,7 +326,7 @@ ui.addEventListener('click',e=>{
 ui.addEventListener('input',e=>{
   const f=e.target as HTMLInputElement
   if(f.name==='volume')settings.volume=+f.value
-  else if(f.name==='dynamic'||f.name==='muted'||f.name==='reduced'||f.name==='crt')settings[f.name]=f.checked
+  else if(f.name==='integer'||f.name==='singers'||f.name==='dynamic'||f.name==='muted'||f.name==='reduced'||f.name==='crt')settings[f.name]=f.checked
   else return
   mix()
 })
@@ -389,10 +393,10 @@ addEventListener('blur',()=>{stage.keys.clear();if(mode==='play')pause()})
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();sound.pause()}else if(mode!=='pause')sound.resume()})
 function size(){
   const available=Math.min(innerWidth/640,innerHeight/360)
-  const scale=available>=1?Math.floor(available):available
+  const scale=settings.integer&&available>=1?Math.floor(available):available
   screen.style.width=640*scale+'px';screen.style.height=360*scale+'px'
 }
-addEventListener('resize',size);size()
+addEventListener('resize',size)
 function controller(){
   const g=navigator.getGamepads?.()[0]
   if(!g)return

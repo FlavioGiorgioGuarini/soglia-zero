@@ -1,3 +1,4 @@
+import {chorus} from './chorus'
 import {Sequence} from './story'
 import type {Stage} from './stage'
 import {sprite} from './sprites'
@@ -195,6 +196,7 @@ export class Concert{
     const x=round(s.x),y=round(s.y-31),air=s.air
     c.save()
     this.sequence.paint(s,reduce)
+    chorus(s,reduce)
     // The thin horizon and moving guide lights leave the chapter art visible.
     if(!air){
       s.rect(0,floor,640,18,ink)
@@ -208,6 +210,12 @@ export class Concert{
     }else{
       for(let j=0;j<3;j++)for(let m=0;m<13;m++)
         s.rect(m*54-shift%54,128+70*j,13,1,accent+'72')
+    }
+    if(this.sequence.active){
+      const label={magnet:'ATTRAZIONE',blast:'ONDA D’URTO',shield:'SCUDO',double:'PUNTI ×2'}[this.sequence.power||'double']
+      s.label(label,331,313,10,accent)
+      s.rect(281,319,100,2,'#19152c')
+      s.rect(281,319,100*this.sequence.remaining,2,accent)
     }
     for(let i=0;i<38;i++){
       const u=(i*173-shift*(i%3+1)*.32)%700

@@ -1,3 +1,4 @@
+import {chorus} from './chorus'
 import {Concert} from './concert'
 import {horizon} from './horizon'
 import {relic,speaker} from './relics'
@@ -41,7 +42,7 @@ export class Stage{
   reset(){
     this.keys.clear()
     this.x=this.run.phase==='boss'?1060:this.run.phase==='clear'?1280:64
-    this.y=this.air?210:304
+    this.y=this.air?(this.run.phase==='roam'?264:210):304
     this.ground=!this.air;this.auto=this.walk=this.face=false;this.vy=0
     this.hit=this.hurt=this.cool=this.attack=this.duration=0
     this.enemyCool=1.35;this.hp=5;this.enemyHp=this.n===11?8:6
@@ -218,9 +219,11 @@ export class Stage{
         const h=round((2+voice*38)*(1+sin(j*3.14/5+t*12))*.47)
         this.rect((view?352:65)+j*4,160-h,3,1+2*h,this.accent)
       }
+      chorus(this,reduce,!view)
       c.restore();return
     }
     if(hero){c.restore();return}
+    if(mode==='play'&&this.run.phase!=='concert')chorus(this,reduce)
     if(this.run.phase==='concert'&&!film){
       this.concert.paint(this,t,reduce)
       c.restore()
