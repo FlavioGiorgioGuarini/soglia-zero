@@ -100,11 +100,22 @@ try{
   await click('pause')
   await click('menu')
   await audible()
+  await page.waitForFunction(()=>probe.bg.currentTime>1.1&&probe.levelRms()>.0004&&document.querySelector('#menuMusic').ariaPressed==='true')
   await snap('back')
   assert.equal(report.states.at(-1).total,2)
   await click('continue')
-  await page.waitForFunction(()=>probe.bg.paused&&!probe.level?.paused&&probe.level?.currentTime>.2)
+  await page.waitForFunction(()=>probe.bg.paused&&!probe.level?.paused&&probe.level?.currentTime>.85&&probe.levelRms()>.0004)
   await snap('checkpoint')
+  for(let i=1;i<=2;i++){
+    await click('pause')
+    await click('menu')
+    await audible()
+    await page.waitForFunction(()=>probe.bg.currentTime>1.1&&probe.levelRms()>.0004)
+    await click('continue')
+    const index=report.states.at(-1).level.time
+    await page.waitForFunction(t=>probe.bg.paused&&!probe.level?.paused&&probe.level?.currentTime>t+.45&&probe.levelRms()>.0004,index)
+    await snap('resume '+i)
+  }
   assert.deepEqual(report.errors,[])
   report.status='PASS'
   console.log(kind,report.status,report.states.map(s=>s.label+' '+(s.rms||0).toFixed(4)).join(' / '))

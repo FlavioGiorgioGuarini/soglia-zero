@@ -13,7 +13,7 @@ p.setDefaultTimeout(7500)
 p.on('pageerror',e=>data.errors.push(e.message))
 const shot=id=>p.screenshot({path:d+'/'+id+'.png'})
 try{
-  await p.goto(url)
+  await p.goto(url,{waitUntil:'domcontentloaded',timeout:45000})
   await click('cast')
   await p.locator('#actorChoice').waitFor()
   const ids=Object.keys(players)

@@ -40,7 +40,9 @@ export class Sound{
     this.urls[n]=URL.createObjectURL(file)
     if(start)this.track(n)
   }
-  pause(){this.song?.pause();if(this.ctx)void this.ctx.suspend().catch(()=>{})}
+  // Only pause the transport. An asynchronous context suspension can
+  // otherwise finish after the next menu or chapter has already resumed.
+  pause(){this.song?.pause()}
   resume(){this.unlock();if(this.song&&!this.song.ended)void this.song.play().catch(()=>{})}
   track(n:number,offset=0){
     if(n>0)this.menu.leave(false)
