@@ -214,7 +214,7 @@ export class Stage{
       this.rect(0,312,640,48,'#060c1c')
       this.glow(x,178,132+voice*60,this.accent)
       if(sc.cut.actor==='speaker')speaker(c,x,164,k,voice,2.4)
-      else sprite(c,sc.cut.actor,x,sc.cut.actor==='ship'?203:260,k,'talk',!view,sc.cut.actor==='ship'?2.65:view?3.7:2.9,voice)
+      else if(sc.cut.actor!=='capa'||!s.showSingers||s.song?.error)sprite(c,sc.cut.actor,x,sc.cut.actor==='ship'?203:260,k,'talk',!view,sc.cut.actor==='ship'?2.65:view?3.7:2.9,voice)
       for(let j=0;j<52;j++){
         const h=round((2+voice*38)*(1+sin(j*3.14/5+t*12))*.47)
         this.rect((view?352:65)+j*4,160-h,3,1+2*h,this.accent)

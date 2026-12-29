@@ -68,3 +68,34 @@ for(const [i,t] of tracks.entries()){
   }
 }
 console.log('PASS 14 lyric timelines · '+lines+' phrases · '+words+' word markers')
+import {actingA} from '../src/actingA.ts'
+import {actingB} from '../src/actingB.ts'
+import {actingC} from '../src/actingC.ts'
+import {phones} from '../src/phones.ts'
+const cues={...actingA,...actingB,...actingC}
+assert.equal(Object.keys(cues).length,14)
+assert.equal(Object.keys(phones).length,14)
+let directions=0,frames=0
+for(const [i,t] of tracks.entries()){
+  const seq=cues[i+1], data=JSON.parse(readFileSync('release/stems/'+t.id+'.json','utf8'))
+  const bounds=new Set(lyrics[i+1].flatMap(([a,b])=>[a,b]))
+  assert.equal(seq[0][0],0)
+  assert(new Set(seq.map(c=>c[1])).size>=4,t.song)
+  for(const [j,[sec,,mode,note]] of seq.entries()){
+    assert(!j||(sec>seq[j-1][0]&&sec<=t.duration&&bounds.has(sec)),t.song+' '+sec)
+    assert(['rap','sing','speech','rest'].includes(mode)&&note.trim())
+  }
+  directions+=seq.length
+  const samples=Buffer.from(phones[i+1],'base64')
+  assert.equal(samples.length,Buffer.from(data.lead,'base64').length,t.song)
+  const shapes=new Set()
+  for(const value of samples){
+    const type=value>>3, jaw=value&7
+    assert(type<12)
+    assert.equal(jaw===0,type===0||type===6,t.song)
+    shapes.add(type)
+  }
+  assert.equal(shapes.size,12,t.song)
+  frames+=samples.length
+}
+console.log('PASS 14 performances · '+directions+' directions · '+frames+' frames · 12 mouth shapes per track')

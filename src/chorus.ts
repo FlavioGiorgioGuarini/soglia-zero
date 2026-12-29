@@ -1,3 +1,4 @@
+import {performanceAt} from './acting'
 import type {Stage} from './stage'
 import {soloist} from './soloist'
 import {sprite} from './sprites'
@@ -125,16 +126,26 @@ export function chorus(s:Stage,reduced:boolean,shotRight?:boolean){
   const k=reduced?0:t,p=reduced?0:sc.pulse||a.beat
   const phrase=!a.urls[s.n]?find(lyrics[s.n],t):undefined
   const word=phrase?max(0,phrase[3].filter(time=>time<=t).length-1):0
-  if(shotRight!==undefined){
-    if(phrase)bubble(c,phrase,word,t,p,shotRight,s.accent,true,reduced)
-    return
-  }
-  const syllable=phrase?.[2].split(' ')[word]||''
-  const pos=phrase?min(1,max(0,(t-phrase[3][word])/max(.01,(phrase[3][word+1]??phrase[1])-phrase[3][word]))):0
-  const ch=syllable[floor(pos*syllable.length)]||''
   const v=sc.data?sc.voice:a.mid
   const open=min(1,max(0,v-.045)*1.25)
-  const shape=/[ouòù]/i.test(ch)?1:/[ieèéì]/i.test(ch)?2:0
+  const act=performanceAt(a.urls[s.n]?0:s.n,t,sc.phase,v,p,reduced)
+  if(shotRight!==undefined){
+    if(sc.cut?.actor==='capa'){
+      const x=shotRight?492:144
+      c.save()
+      c.translate(x,149)
+      c.scale(shotRight?-1.26:1.26,1.26)
+      soloist(c,0,0,act,reduced)
+      c.restore()
+    }
+    if(phrase){
+      c.save()
+      if(sc.cut?.actor==='capa')c.translate(shotRight?-65:65,0)
+      bubble(c,phrase,word,t,p,shotRight,s.accent,true,reduced)
+      c.restore()
+    }
+    return
+  }
   const bar=sc.data?max(0,sc.bar):floor(t*2)
   const counter=bar%32
   const answering=counter>=24&&counter<32
@@ -142,7 +153,7 @@ export function chorus(s:Stage,reduced:boolean,shotRight?:boolean){
   const x=83+round(3*sin(k*1.6)),y=141+round(4*sin(k*2)-4*p)
   c.save()
   halo(c,x,y,65,s.accent,p,k)
-  soloist(c,x,y,k,p,open,shape,reduced)
+  soloist(c,x,y,act,reduced)
   if(cameo)guest(c,parts[s.n-1],150+round(4*cos(2*k)),k,p,answering?open:open*.56,s.accent)
   bubble(c,phrase,word,phrase?t:k,p,answering,s.accent,s.air,reduced)
   c.restore()

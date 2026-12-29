@@ -16,7 +16,7 @@ Usa Esc per la pausa, I per gli indizi. Il salvataggio locale conserva gli ogget
 
 ## Volti e versi a tempo
 
-Caparezza canta sullo sfondo di tutti i livelli. A turno risponde un personaggio del fumetto. I ruoli sono una scelta di regia. I volti seguono l’intensità della voce isolata dal brano, con un campionamento ogni 20 ms. Il punto rosso segue la parola stimata nella nuvoletta. Le frasi disponibili sono estratti trascritti dalle registrazioni fornite. Nei passaggi strumentali o privi di una trascrizione affidabile compaiono note animate. Le parole e i loro tempi possono contenere imprecisioni. Se carichi audio locale, le parole dell’album vengono disattivate. Puoi nascondere i volti e i versi da Opzioni e audio → Volti e versi a tempo.
+Caparezza canta sullo sfondo di tutti i livelli. A turno risponde un personaggio del fumetto. I ruoli sono una scelta di regia. Per ciascun capitolo una sequenza di indicazioni lega espressioni e gesti al senso delle frasi. Nel rap i movimenti sono più scattanti, nel canto le pose si allungano. Il labiale di Caparezza usa la voce isolata, campionata ogni 20 ms, e l’allineamento acustico della trascrizione. Le 12 forme della bocca includono la chiusura sulle consonanti M, B e P. Con Movimento ridotto restano il labiale e i cambi d’espressione. Il punto rosso segue la parola stimata nella nuvoletta. Le frasi disponibili sono estratti trascritti dalle registrazioni fornite. Nei passaggi strumentali o privi di una trascrizione affidabile compaiono note animate. Le parole e i loro tempi possono contenere imprecisioni. Se carichi audio locale, le parole dell’album vengono disattivate. Puoi nascondere i volti e i versi da Opzioni e audio → Volti e versi a tempo.
 
 ## Audio e diritti
 
