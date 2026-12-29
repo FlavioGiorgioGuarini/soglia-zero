@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.local/
+.agents/
+*.local.*
+*.pdf
+*.mp4
+*.mp3
+*.ogg
+*.wav
+.env*
+.DS_Store
+private/
