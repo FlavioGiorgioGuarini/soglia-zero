@@ -50,5 +50,5 @@ try{
  }
  assert.equal(report.errors.length,0)
  report.status='PASS'
-}catch(e){report.status='FAIL';report.failure=String(e);await p.screenshot({path:join(output,'failure.jpg')});throw e}
+}catch(e){report.status='FAIL';report.failure=String(e);report.media=await p.evaluate(()=>[window.media?.src.slice(-20),window.media?.currentTime,window.media?.paused,window.media?.readyState,window.media?.error?.message,document.querySelector('#ui')?.getAttribute('data-screen')]).catch(()=>null);await p.screenshot({path:join(output,'failure.jpg')});throw e}
 finally{await save();await b.close()}

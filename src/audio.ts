@@ -38,8 +38,13 @@ export class Sound{
   pause(){this.song?.pause();if(this.ctx)void this.ctx.suspend().catch(()=>{})}
   resume(){this.unlock();if(this.song)void this.song.play().catch(()=>{})}
   track(n:number){
-    this.song?.pause()
+    const previous=this.song
     this.node?.disconnect()
+    if(previous){
+      previous.pause()
+      previous.removeAttribute('src')
+      previous.load()
+    }
     this.song=undefined
     this.node=undefined
     this.beat=this.bass=this.mid=this.high=this.rms=this.hit=this.previous=0
@@ -50,6 +55,7 @@ export class Sound{
     if(path&&this.ctx&&this.analyser){
       const a=this.song=new Audio(path)
       a.loop=true
+      a.preload='auto'
       this.node=this.ctx.createMediaElementSource(a)
       this.node.connect(this.analyser)
       void a.play().catch(()=>{})
