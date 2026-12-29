@@ -15,8 +15,8 @@ async function auditPuzzles() {
   try { model = await import(source.href) }
   finally { hooks.deregister() }
   const {programs,clues} = model
-  assert.equal(programs.length,14)
-  assert.equal(clues.length,14)
+  assert.equal(programs.length,15)
+  assert.equal(clues.length,15)
   let states=0, transitions=0
   for (const [i,p] of programs.entries()) {
     const route = [...p.initial]

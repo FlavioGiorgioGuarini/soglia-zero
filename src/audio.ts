@@ -1,6 +1,6 @@
 // The audio bus analyses both the selected original master and the live game sounds.
-const files=import.meta.glob<string>('./licensed/*.{m4a,ogg}',{eager:true,query:'?inline',import:'default'})
-export const trackNames=Array.from({length:14},(_,i)=>String(i+1).padStart(2,'0'))
+export const privateMode=import.meta.env.MODE==='private'
+export const trackNames=Array.from({length:15},(_,i)=>String(i+1).padStart(2,'0'))
 export class Sound{
   ctx?:AudioContext
   master?:GainNode
@@ -30,10 +30,10 @@ export class Sound{
     }catch{}
   }
   mix(){if(this.master)this.master.gain.setTargetAtTime(this.muted?0:this.volume, this.ctx!.currentTime,.01)}
-  attach(n:number,file:File){
+  attach(n:number,file:File,start=true){
     if(this.urls[n])URL.revokeObjectURL(this.urls[n])
     this.urls[n]=URL.createObjectURL(file)
-    this.track(n)
+    if(start)this.track(n)
   }
   pause(){this.song?.pause();if(this.ctx)void this.ctx.suspend().catch(()=>{})}
   resume(){this.unlock();if(this.song)void this.song.play().catch(()=>{})}
@@ -45,8 +45,7 @@ export class Sound{
     this.cueIndex=0
     this.clock=0
     this.id=n
-    const base='./licensed/'+trackNames[n-1]
-    const path=this.urls[n]||files[base+'.m4a']||files[base+'.ogg']
+    const path=this.urls[n]||(privateMode&&n>0?'./audio/'+trackNames[n-1]+'.m4a':'')
     if(path&&this.ctx&&this.analyser){
       const a=this.song=new Audio(path)
       a.loop=true
@@ -87,10 +86,10 @@ export class Sound{
   }
   fx(kind:'pick'|'up'|'blast'|'hit'|'tap'|'warp'|'voice'){
     const c=this.ctx
-    if(!c||!this.analyser)return
+    if(!c||!this.analyser||this.song||kind==='voice')return
     const [f,to,d,v]=({pick:[630,1720,.28,.16],up:[175,510,.16,.11],blast:[1300,85,.21,.115],hit:[130,39,.32,.26],tap:[720,340,.07,.07],warp:[68,224,1.15,.22],voice:[286,238,.055,.034]})[kind]
     const o=c.createOscillator(),g=c.createGain(),t=c.currentTime
-    o.type=kind==='voice'||kind==='blast'?'square':'triangle'
+    o.type=kind==='blast'?'square':'triangle'
     o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+d)
     g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.007);g.gain.exponentialRampToValueAtTime(.0001,t+d)
     o.connect(g).connect(this.analyser)

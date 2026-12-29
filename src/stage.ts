@@ -3,13 +3,13 @@ import {sprite} from './sprites'
 import {comic} from './comic'
 import type {Sound} from './audio'
 
-export const fly=(n:number)=>[1,7,8,12,13].includes(n)
+export const fly=(n:number)=>[1,4,8,9,13,14].includes(n)
 export type Phase='roam'|'boss'|'clear'|'done'
 export type Save={mask:number,phase:Phase}
 export const fresh=():Save=>({mask:0,phase:'roam'})
 export const clamp=(n:number,l:number,h:number)=>Math.max(l,Math.min(h,n))
 export const pad=(n:number)=>('0'+n).slice(-2)
-export const palette=['#ffe778','#95ffc3','#fff191','#ffa88f','#9afaff','#ffdf99','#e7fa79','#a1fff1','#ffe58c','#a5feff','#fea9e5','#f8ca87','#70ecff','#ffdb95']
+export const palette=['#ffe778','#95ffc3','#fff191','#c7ff84','#ffa88f','#9afaff','#ffdf99','#e7fa79','#a1fff1','#ffe58c','#a5feff','#fea9e5','#f8ca87','#70ecff','#ffdb95']
 const {abs,sin,cos,round}=Math
 const TAU=Math.PI*2
 type Particle={x:number,y:number,vx:number,vy:number,age:number,life:number,color:string}
@@ -39,7 +39,7 @@ export class Stage{
     this.y=this.air?210:304
     this.ground=!this.air;this.auto=this.walk=this.face=false;this.vy=0
     this.hit=this.hurt=this.cool=this.attack=this.duration=0
-    this.enemyCool=1.35;this.hp=5;this.enemyHp=this.n===11?8:6
+    this.enemyCool=1.35;this.hp=5;this.enemyHp=this.n===12?8:6
     this.shots=[];this.dust=[];this.scroll=clamp(this.x-215,0,940)
   }
   get goal(){
@@ -127,7 +127,7 @@ export class Stage{
       this.enemyCool-=dt
       if(this.enemyCool<0){
         this.enemyCool=1.45-this.n*.027
-        for(let i=0;i<(this.n>=9?2:1);i++){
+        for(let i=0;i<(this.n>=10?2:1);i++){
           const angle=Math.atan2(this.y-28-(this.bossY-30),this.x-1410)+i*.28
           this.shots.push({x:1410,y:this.bossY-30,vx:cos(angle)*188,vy:sin(angle)*188,evil:true})
         }
@@ -159,6 +159,7 @@ export class Stage{
   }
   paint(t:number,mode:string,elapsed:number,reduce:boolean){
     const c=this.c,s=this.sound,n=this.n,a=this.air,hero=mode==='menu'||mode==='levels'
+    if(s.song&&mode==='play')t=s.clock+(reduce?0:s.beat*.078+s.mid*.12)
     const k=reduce?t*.23:t
     const boss=this.run.phase==='boss',scroll=hero?150+sin(k*.15)*99:this.scroll
     const bass=reduce?0:Math.min(1,s.bass+s.beat*.4)
@@ -167,7 +168,8 @@ export class Stage{
     c.fillStyle='#100e29';c.fillRect(0,0,640,360)
     if(!reduce&&this.hurt>.94&&mode==='play')c.translate(round(sin(t*97)*2),round(cos(t*82)*2))
     c.save()
-    backdrop(c,n,k,round(scroll),bass,s.mid,s.high)
+    backdrop(c,n===4?13:n>4?n-1:n,k,round(scroll),bass,s.mid,s.high)
+    if(n===4){this.rect(0,0,640,360,'#16544963');for(let i=0;i<32;i++)this.rect(640-((i*217+k*175)%680),35+(i*61)%290,13+bass*52,1,'#b3ffcb90')}
     c.restore()
     for(let i=0;i<46;i++){
       const x=((i*103+1900-scroll*.26-k*(3+i%6))%640+640)%640
@@ -191,6 +193,7 @@ export class Stage{
           this.rect(x-81,y,162,15,'#201833')
           for(let j=0;j<9;j++){
             this.rect(x-80+j*18,y,17,5,this.accent)
+            this.rect(x-80+j*18,y-1,16,-bass*(2+5*cos(k*8+j)**2),this.accent+'ac')
             this.rect(x-80+j*18,y+6,17,5,'#78657e')
           }
         }
@@ -224,7 +227,7 @@ export class Stage{
     }
     if(this.hurt===0||reduce||Math.floor(this.hurt*8)%2===0){
       const pose=this.attack?'attack':this.hurt>.97?'hit':!a&&!this.ground?'jump':this.walk?'walk':'idle'
-      sprite(c,a?'ship':'capa',round(this.x),round(this.y),t+s.mid*.12,pose,this.face,a?1.18:1)
+      sprite(c,a?'ship':n===15?'terra':'capa',round(this.x),round(this.y),t+s.mid*.12,pose,this.face,a?1.18:1)
     }
     for(const b of this.shots){
       this.glow(b.x,b.y,23,b.evil?'#ff433c':'#67edff')
@@ -241,11 +244,11 @@ export class Stage{
     c.restore()
     if(['intro','dialog','alarm','outro','ending'].includes(mode)){
       const p=reduce?1:clamp(elapsed/.55,0,1)
-      const id=mode==='alarm'?this.data.foe:mode==='intro'?(n===1?'terra':'capa'):mode==='ending'?'terra':this.data.ally
+      const id=mode==='outro'&&n===15?'yanuhk':mode==='outro'&&n===13?'pearl':mode==='alarm'?this.data.foe:mode==='intro'?(n===1||n===15?'terra':'capa'):mode==='ending'?'terra':this.data.ally
       this.rect(0,0,640,18,'#100d21');this.rect(0,340,640,20,'#100d21')
       this.glow(456,190,158+bass*24,this.accent)
       sprite(c,id||'capa',round(455+(1-p)**2*200),234+sin(k*2)*3,t,mode==='alarm'?'attack':'talk',true,mode==='alarm'||id==='pater'?2.45:3.1)
-      if(mode==='dialog')sprite(c,'capa',113,229,t,'idle',false,2.42)
+      if(mode==='dialog')sprite(c,n===15?'terra':'capa',113,229,t,'idle',false,2.42)
       if(mode==='intro'&&n===1||mode==='ending')this.rect(0,0,640,360,'#eda55a24')
       if(!reduce&&elapsed<.5)for(let i=0;i<18;i++)this.rect(0,i*20,clamp((1-elapsed*2)*810-i*9,0,640),20,'#170f25')
     }

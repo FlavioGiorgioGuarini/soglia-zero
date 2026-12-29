@@ -22,6 +22,13 @@ export const comic = [
     outro: 'L’Airstream cambia rotta. Sulla Terra, la cassa della batteria batte lo stesso tempo. Nessuno sa che il cantante è a terra, dietro quella porta.'
   },
   {
+    title: 'ROTTA VERSO LA STELLA OPACA', song: 'Spaventapasseri · STRE (extra)',
+    intro: 'Interludio. Il pianeta è già lontano. Idea spegne i motori per ascoltare i segnali che rimbalzano sullo scafo. Dove finisce il loro eco?',
+    ally: 'idea', speech: 'Guarda come si curva la scia. Il segnale fa un giro attorno al pianeta e solo allora torna all’antenna. Adesso puoi ricostruire la rotta.',
+    item: 'segnali di rotta', foe: '',
+    outro: 'Una sagoma nasconde le stelle. La roulotte si infila nella fenditura. Dall’altra parte arriva un singhiozzo.'
+  },
+  {
     title: 'REST IN PECE', song: 'Darktar',
     intro: 'Dentro la Stella Opaca gocciola catrame. Dalla pozza emerge Darktar. Ha una faccia triste e un disperato bisogno di qualcuno che gli dia ragione.',
     ally: 'darktar', speech: 'Ti fermi un po’ con me? Ho una caverna intera per piangermi addosso. Se mi lasci solo, tutte quelle ombre si mettono a parlare.',
@@ -94,7 +101,7 @@ export const comic = [
   {
     title: 'PERLE IDEE', song: 'Perlificat',
     intro: 'Uno spruzzo d’acqua. Caparezza si risveglia nel camerino. Fuori lo aspettano una rana, un ragazzo con una maglia familiare e un palco ancora vuoto.',
-    ally: 'terra', speech: 'La faccia di Darktar su quella maglietta. La rana sotto i miei piedi. Forse per tornare su Kria-Taur mi basta chiudere gli occhi. Adesso canto.',
+    ally: 'empedocle', speech: 'Michele, mi firmi la felpa? Perché guardi così la mia maglietta? È il simbolo dei Darkstar. Ehi, attento alla rana!',
     item: 'perle di idee', foe: '',
     outro: 'Il concerto comincia. Più tardi, il dottore disegna un’ostrica attorno a un granello. Su Insidia Yanùhk stringe la sua famiglia. Serve un’idea.'
   }

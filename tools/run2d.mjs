@@ -94,12 +94,12 @@ try {
     part=undefined
     await save()
   }
-  await page.locator('#ui #type').filter({hasText:/14\s*\/\s*14/}).waitFor({state:'visible'})
+  await page.locator('#ui #type').filter({hasText:/15\s*\/\s*15/}).waitFor({state:'visible'})
   summary.ending=await page.locator('#ui #type').innerText()
-  await photo('15-ending')
+  await photo('16-ending')
   await click('credits')
   await screen('credits')
-  await photo('16-credits')
+  await photo('17-credits')
   summary.status=summary.errors.length?'FAIL':'PASS'
   if(summary.errors.length)process.exitCode=1
 }catch(e){
@@ -114,6 +114,6 @@ try {
   process.exitCode=1
 }finally{
   await save()
-  console.log(summary.status,summary.chapters.filter(p=>p.status==='PASS').length+'/14',summary.seconds+'s',summary.errors.slice(0,4))
+  console.log(summary.status,summary.chapters.filter(p=>p.status==='PASS').length+'/15',summary.seconds+'s',summary.errors.slice(0,4))
   await browser?.close()
 }

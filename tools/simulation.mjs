@@ -31,19 +31,19 @@ function run(n,save=fresh(),idle=false){
   return {ok:false,x:g.x,y:g.y,target:g.goal,mask:g.run.mask,hist:hist.join(' '),phase:g.run.phase,auto:g.auto}
 }
 let pass=0,cc=0,retries=0
-for(let n=1;n<=14;n++){
+for(let n=1;n<=15;n++){
  const a=run(n);console.log(n,JSON.stringify(a));pass+=Number(!!a.ok)
  if(a.won){let r=run(n,{mask:7,phase:'boss'},true);console.log('idle',n,r);retries+=Number(!!r.retry)}
  for(let mask of [1,3,7]){let r=run(n,{mask,phase:'roam'});if(r.ok)cc++;else console.log('resume',n,mask,r)}
 }
 console.log({pass,cc,retries})
 let extras=0,allClear=0
-for(let n=1;n<=14;n++){
+for(let n=1;n<=15;n++){
   for(const mask of [2,4,5,6]){let r=run(n,{mask,phase:'roam'});if(r.ok)extras++;else console.log('extra fail',n,mask,r)}
   let r=run(n,{mask:7,phase:'clear'});if(r.ok)allClear++;else console.log('clear fail',n,r)
 }
 console.log({extras,allClear})
-for(const n of [4,7,9,11]) {
+for(const n of [5,8,10,12]) {
   const events=[]
   const stage=new Stage({}, {fx(){}},e=>events.push(e))
   stage.load(n,{phase:'boss',mask:7})
@@ -54,7 +54,7 @@ for(const n of [4,7,9,11]) {
   console.log('delayed fire',n,hp,stage.hp,events)
 }
 let keys=0
-for(let n=1;n<=14;n++){
+for(let n=1;n<=15;n++){
  const evs=[]
  const g=new Stage({}, {fx(){}},e=>evs.push(e))
  g.load(n,fresh())
@@ -81,4 +81,4 @@ for(let n=1;n<=14;n++){
  if(!reached)console.log('keys failed',n,g.x,g.y,g.run,g.goal);else keys++
 }
 console.log({keys})
-if(pass!==14||cc!==42||extras!==56||allClear!==14||retries!==4||keys!==14)process.exitCode=1
+if(pass!==15||cc!==45||extras!==60||allClear!==15||retries!==4||keys!==15)process.exitCode=1

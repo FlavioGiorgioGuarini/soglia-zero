@@ -3,6 +3,7 @@ export const paths = [
   [1,2,0],
   [0,0,1,2,3],
   [4,5,6,10,11,7,3],
+  [2,0,1],
   [1,3],
   [0,1,1,3,2,3],
   [5,5,5,0,0,1],
@@ -15,7 +16,7 @@ export const paths = [
   [2,3,5],
   [1,7,3,5],
 ]
-export const verify = new Set([2,4,5,6,7,8,9,10,14])
+export const verify = new Set([2,5,6,7,8,9,10,11,15])
 export async function solve(page, chapter) {
   const panel = page.locator(`.pzl[data-chapter="${chapter}"]`)
   await panel.waitFor({state:'visible'})

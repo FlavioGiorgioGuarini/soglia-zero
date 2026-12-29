@@ -4,7 +4,7 @@ type C = CanvasRenderingContext2D
 const W=112,H=94,X=56,Y=91
 const atlas = new Map<string,{canvas:HTMLCanvasElement, drawn:Set<number>}>()
 const ink='#160f25',cream='#fff1d2',ice='#bfeafa',gold='#ffd76a',red='#d5333d',ruby='#761631'
-const aliases:Record<string,string>={biondo:'blond',yanuhk:'blond',matita:'soldier',perla:'pearl',osmoroth:'ozmoroth'}
+const aliases:Record<string,string>={biondo:'blond','yanùhk':'yanuhk',matita:'soldier',perla:'pearl',osmoroth:'ozmoroth'}
 export function sprite(c:C,id:string,x:number,y:number,t:number,pose:string,flip:boolean,scale:number):void{
   id=aliases[id]??id
   const key=id+':'+pose
@@ -279,9 +279,101 @@ function paint(c:C,id:string,f:number,pose:string){
     c.restore()
   }
 
-  function robe(pater:boolean){
-    const back=pater?'#22214d':'#9e4621',base=pater?'#454480':'#e78022',hi=pater?'#707fc1':gold
-    const z=pater?-52+bob:-40+bob
+  // The young acolyte and the golden messenger have different silhouettes.
+  function youngAcolyte(){
+    const navy='#232448',blue='#3b5993',rim='#79a9d6'
+    const skin='#aec9dc',shadow='#657ba9',light='#e8f4ec',z=-43+bob
+    const foot=walk?round(stride*.7):0
+    for(const s of [-1,1]){
+      const x=s*5+s*foot
+      rect(x-3,-5,8,5,ink);rect(x-1,-3,6,2,shadow)
+    }
+    const hem=-5+Math.min(0,bob)
+    poly(ink,-10,z+9,9,z+8,7,-22,14+foot,hem,-13+foot,hem)
+    poly(navy,-9,z+10,8,z+9,6,-21,12+foot,hem-1,-11+foot,hem-1)
+    poly(blue,-5,z+10,8,z+9,5,-21,11+foot,hem-2,-6+foot,hem-2)
+    line(-5,-19,-9+foot,hem-3,rim);line(4,-17,8+foot,hem-4,rim)
+    rect(-8,-24,16,3,navy);rect(0,-24,4,2,'#b67e30')
+    poly('#c07827',-11,z+8,10,z+8,7,z+14,2,z+20,-6,z+14)
+    poly(gold,-10,z+8,9,z+8,6,z+13,2,z+18,-6,z+13)
+    for(const s of [-1,1]){
+      const ex=s*14-round(stride*.45),ey=z+18-s*wave
+      const gesture=s>0&&(strike||walk)
+      const hx=gesture?19+reach:s>0?14+wave:1,hy=gesture?z+8-wave:z+15+wave
+      limb(s*9,z+12,ex,ey,7,navy,blue,rim)
+      limb(ex,ey,hx,hy,4,shadow,skin,light)
+      if(gesture){
+        line(hx-1,hy+6,hx+2,hy-13,ink,4)
+        line(hx-1,hy+6,hx+2,hy-13,'#995129',2)
+        flame(hx+2,hy-13)
+      }
+      oval(hx,hy,3,2,ink);oval(hx,hy,2,1,skin);rect(hx,hy-1,3,1,light)
+    }
+    if(!walk&&!strike&&!hit){
+      // Small, unruly golden curls cupped in the hands in the epilogue.
+      const yy=z+11+wave
+      oval(8,yy,7,4,'#c78135')
+      for(let j=0;j<7;j++){
+        const a=3+j*2,b=yy-[0,2,3,2,4,2,1][j]
+        oval(a,b,2,2,j%2?'#f7b348':gold)
+        dot(a-1,b-2,cream);dot(a,b+1,'#da893c')
+      }
+      line(2,yy+3,7,yy+5,skin,2);line(13,yy+3,8,yy+5,light,2)
+    }
+    c.save();c.translate(hit?-2:1,z+(talk&&mouth===3?-1:0))
+    oval(0,0,9,10,ink);oval(0,0,8,9,shadow)
+    oval(3,0,6,9,skin);oval(5,3,5,6,skin)
+    oval(-7,1,2,3,ink);oval(-7,1,1,2,skin)
+    poly(ink,-10,-3,-9,-13,-5,-16,5,-16,9,-14,9,-6,-2,-6)
+    poly(navy,-9,-5,-8,-13,-4,-15,5,-15,8,-13,8,-7,0,-7)
+    poly('#41467b',-5,-8,-4,-14,4,-14,7,-12,7,-8)
+    line(-8,-12,-4,-14,blue);line(-8,-5,7,-7,blue)
+    line(2,-13,4,-11,navy);line(4,-11,6,-14,navy)
+    const worry=talk||hit
+    for(const x of [0,7]){
+      const k=x===0?1:-1
+      line(x-2,-4+k*(worry?1:-1),x+1,-4-k*(worry?1:-1),navy)
+      if(blink||hit){rect(x-2,0,4,1,navy);continue}
+      oval(x,-1,2,2,navy);oval(x,-1,2,1,light)
+      rect(x,-2,2,3,gold);rect(x+1,-1,1,2,navy);dot(x,-2,cream)
+    }
+    line(5,1,7,3,shadow);rect(5,3,2,1,navy)
+    if(mouth){oval(5,6,2,mouth===3?2:1,'#7e394b');rect(4,5,3,1,cream)}
+    else line(3,6,7,5,navy)
+    c.restore()
+  }
+
+  function messenger(){
+    const z=-43+bob,ochre='#a8531f',saffron='#e89822'
+    const hem=-2
+    poly(ink,-12,z+8,11,z+8,10,-22,15+wave,hem,-14+wave,hem)
+    poly(ochre,-11,z+9,10,z+9,9,-21,13+wave,hem-1,-13+wave,hem-1)
+    poly(saffron,-6,z+9,10,z+9,8,-21,12+wave,hem-2,-8+wave,hem-2)
+    poly(gold,2,z+9,10,z+10,8,-22,3,-23,-5,-31)
+    line(-8,z+11,3,-24,'#fcbd37',2)
+    rect(-9,-23,18,3,ochre);rect(-4,-23,12,1,gold)
+    line(-3,-19,-8+wave,-5,gold);line(6,-19,10+wave,-5,gold)
+    for(const s of [-1,1]){
+      const ex=s*16,ey=z+23,hx=s>0?22+reach:-2,hy=z+(s>0?6+wave:16-wave)
+      poly(ink,s*8,z+8,s*17,z+12,s*22,ey+7,s*10,ey+4)
+      poly(saffron,s*9,z+9,s*16,z+13,s*20,ey+5,s*10,ey+3)
+      line(s*11,z+11,s*18,ey+4,gold,2)
+      limb(ex,ey,hx,hy,4,'#b3643e','#efae72',cream)
+      oval(hx,hy,3,3,ink);oval(hx,hy,2,2,'#f7ba82')
+      if(s>0){
+        line(hx+1,hy-2,hx+2,hy-7,'#ffc794',2)
+        if(strike||talk)glint(hx+3,hy-10,cream,1+Math.abs(wave))
+      }
+    }
+    capaFace(hit?-2:0,z,true)
+    poly('#ca7621',0,z+8,3,z+10,8,z+9,8,z+15,4,z+18,0,z+15)
+    poly(gold,1,z+9,4,z+10,7,z+9,7,z+14,4,z+17,1,z+14)
+    line(3,z+11,4,z+14,'#e6962c')
+    if(f===2||f===5)glint(f===2?-12:8,z-10,cream,2)
+  }
+  function elder(){
+    const back='#22214d',base='#454480',hi='#707fc1'
+    const z=-52+bob
     poly(ink,-14,z+8,12,z+8,18,-1,-18,-1)
     poly(back,-13,z+9,11,z+9,16,-2,-16,-2)
     poly(base,-8,z+8,10,z+8,14,-3,-8,-3)
@@ -292,16 +384,15 @@ function paint(c:C,id:string,f:number,pose:string){
       const ex=s*18,ey=z+20,hx=ex+s*4+(s>0?reach:0),hy=ey-9+wave
       limb(s*9,z+11,ex,ey,8,back,base,hi)
       limb(ex,ey,hx,hy,7,back,base,hi)
-      oval(hx,hy,3,3,ink);oval(hx,hy,2,2,pater?ice:cream)
+      oval(hx,hy,3,3,ink);oval(hx,hy,2,2,ice)
       rect(s*10-5,z+7,10,4,gold)
-      if(pater&&s>0){
+      if(s>0){
         line(hx,hy-21,hx,-2,ink,4);line(hx,hy-21,hx,-2,'#b8814d',2)
         poly(ink,hx-5,hy-19,hx,hy-34,hx+5,hy-19,hx,hy-13)
         poly(hi,hx-3,hy-19,hx,hy-30,hx+3,hy-19,hx,hy-14)
         glint(hx,hy-19,ice,2)
       }
     }
-    if(!pater){capaFace(0,z,true);return}
     c.save();c.translate(0,z)
     poly(ink,-11,2,-11,-30,8,-30,10,5);rect(-10,-29,18,27,base)
     rect(-9,-28,4,22,back);rect(5,-28,2,21,hi);rect(-8,-7,17,2,gold)
@@ -345,16 +436,62 @@ function paint(c:C,id:string,f:number,pose:string){
     c.restore()
   }
 
+  function empedocle(){
+    const blue='#243050',rim='#627b9a',tan='#bd775d',skin='#ffbe86',z=-44+bob
+    for(const side of [-1,1]){
+      const x=side*5+stride*side,k=leap?4:0
+      limb(side*5,-21,x,-5-k,6,ink,'#39314a','#5d4c65')
+      rect(x-3,-5-k,10,5,ink);rect(x-2,-4-k,8,2,blue);rect(x-1,-2-k,7,1,cream)
+    }
+    const hx=16+reach,hy=z+(talk||strike?7:13)+wave
+    limb(9,z+14,13,z+23,5,tan,skin,cream)
+    limb(13,z+23,hx,hy,4,tan,skin,cream)
+    oval(hx,hy,3,3,ink);oval(hx,hy,2,2,skin)
+    line(hx+2,hy,hx+3,hy-6,skin,2)
+    poly(ink,-10,z+8,10,z+8,12,-16,-11,-16)
+    poly(blue,-9,z+9,9,z+9,10,-17,-10,-17)
+    rect(-10,z+11,4,14,'#323d65')
+    limb(-9,z+12,-14,z+16,7,ink,blue,rim)
+    limb(-15,z+18,-13,z+26,5,tan,skin,cream)
+    oval(-13,z+27,3,2,ink);oval(-13,z+27,2,1,skin)
+    // Tour shirt, white tar mask, block letters and lanyard.
+    oval(0,z+17,5,6,'#e1d7d4')
+    for(const x of [-2,2]){oval(x,z+15,1,1,ink);rect(x,z+16,1,3,blue)}
+    oval(0,z+20,2,1,ink)
+    const letters=[6,5,6,2,5,7,6,7,5,5,6,5,3,2,6,7,2,2,2,5,7,6,7,5]
+    for(let i=0;i<8;i++)for(let j=0;j<3;j++)
+      for(let k=0;k<2;k++)if((letters[i*3+j]>>k)&1)dot(-11+i*3+k,z+24+j,cream)
+    line(-5,z+8,hx,z+21,'#be3d3f')
+    rect(hx-4,z+18,8,10,ink);rect(hx-3,z+19,6,8,cream)
+    rect(hx-2,z+20,4,2,blue);rect(hx-2,z+23,4,1,red);rect(hx-2,z+25,3,1,blue)
+    const px=-11-wave
+    line(-7,z-4,px,z+1,ink,5);line(px,z+1,px-2,z+8,ink,4)
+    line(px,z+1,px-1,z+6,'#4e324f')
+    oval(0,z-1,9,11,ink);oval(0,z-2,8,10,'#4a2d41')
+    oval(2,z,7,9,tan);oval(4,z,6,9,skin)
+    poly(ink,-7,z+1,-7,z-8,3,z-11,6,z-8,2,z-7,-3,z-5,-4,z+1)
+    line(-7,z-7,1,z-10,'#705169')
+    oval(-5,z+1,2,2,tan);dot(-5,z+1,skin)
+    for(const x of [1,8]){
+      line(x-2,z-4,x+1,z-5,ink)
+      oval(x,z-1,2,blink?0:1,ink);if(!blink)dot(x-1,z-2,cream)
+      dot(x-2,z+2,'#ac6259');dot(x,z+3,'#ac6259')
+    }
+    line(5,z,6,z+3,tan);rect(5,z+3,2,1,ink)
+    rect(2,z+5,6,1+mouth,ink);if(mouth)rect(3,z+5,5,1,cream)
+    rect(4,z+8,2,1,ink)
+  }
+
   function guard(captain:boolean){
     const base=captain?'#efe082':'#dd9b38',shade=captain?'#bb8a4c':'#864234',z=(captain?-51:-42)+bob
     for(const s of [-1,1]){
       const foot=s*6+s*stride
       limb(s*6,-21,foot,-4,7,ruby,red,'#f96140')
       rect(foot-4,-5,10,5,ink);rect(foot-3,-4,8,2,ruby)
-      const hx=s*19+(s>0?reach:0)
+      const hx=s*(captain?25:19)+(s>0?reach:0)
       const hy=z+(s>0&&(strike||talk)?9:23)+s*wave
       limb(s*12,z+11,hx,hy,8,shade,base,gold);oval(hx,hy,4,4,ink);oval(hx,hy,3,3,red)
-      if(s===1){
+      if(s===1&&!captain){
         const px=hx+7
         line(hx-3,hy+10,px,hy-19,ink,6)
         line(hx-3,hy+10,px,hy-19,'#cf6727',4)
@@ -372,8 +509,30 @@ function paint(c:C,id:string,f:number,pose:string){
     for(let i=0;i<3;i++)rect(1,z+25+i*4,2,2,ink)
     oval(0,z-1,9,11,ink);oval(0,z-1,8,10,ruby);oval(2,z-1,7,9,red)
     if(captain){
-      rect(-8,z-16,16,9,ruby);rect(-6,z-15,13,7,red)
-      rect(-9,z-10,18,4,'#599784');rect(-9,z-9,18,1,'#ddd7a6')
+      for(const s of [-1,1]){
+        const x=s*12
+        rect(x-4,z+14,9,8,shade);rect(x-3,z+16,7,5,base)
+        rect(x-3,z+15,7,1,cream);dot(x,z+17,ink)
+        for(let i=0;i<4;i++)rect(x-3+2*i,z+8,1,3,ruby)
+        const hx=s*25+(s>0?reach:0), hy=z+(s>0&&(strike||talk)?9:23)+s*wave
+        for(let i=-1;i<=1;i++)rect(hx+2*i,hy,1,3,ruby)
+        if(s===1&&(talk||strike)){
+          line(hx+1,hy-2,hx+7,hy-6,ink,4);line(hx+1,hy-2,hx+7,hy-6,red,2)
+        }
+      }
+      rect(-10,z-18,20,12,ink);rect(-9,z-17,18,10,ruby);rect(-6,z-17,15,9,red)
+      rect(-10,z-11,20,6,'#385950');rect(-9,z-10,18,2,'#78a789')
+      rect(-9,z-7,18,1,'#bcd18f')
+      for(let i=-6;i<9;i+=2)rect(i,z-5,1,12,'#a12134')
+      for(const x of [-3,5]){
+        oval(x,z,3,2,ruby);oval(x,z,2,1,'#e6ae83')
+        if(!blink)rect(x+1,z-1,1,2,ink)
+        line(x-2,z+(x<0?-3:-1),x+2,z+(x<0?-1:-3),ink)
+      }
+      oval(1,z+6,4,3,ink);oval(1,z+6,3,3,'#da906e')
+      rect(-1,z+5,5,1+mouth,ink)
+      if(mouth)rect(-1,z+5,5,1,cream)
+      return
     }else{
       oval(0,z-11,12,4,ink);oval(0,z-12,11,3,shade)
       rect(-7,z-17,14,5,base);rect(-8,z-14,16,2,ruby)
@@ -381,9 +540,8 @@ function paint(c:C,id:string,f:number,pose:string){
     }
     for(const x of [-3,5]){
       oval(x,z,2,3,ink);oval(x,z,1,blink?0:2,cream)
-      if(captain){line(x-2,z-3,x+2,z-2,ink);dot(x+1,z,ink)}
     }
-    if(mouth||captain)oval(2,z+6,3,Math.max(1,mouth),ink)
+    if(mouth)oval(2,z+6,3,mouth,ink)
   }
 
   function ozmoroth(){
@@ -448,11 +606,13 @@ function paint(c:C,id:string,f:number,pose:string){
     case 'frog':magma(true);break
     case 'idea':idea();break
     case 'darktar':darktar();break
-    case 'pater':robe(true);break
-    case 'blond':robe(false);break
+    case 'pater':elder();break
+    case 'blond':messenger();break
+    case 'yanuhk':youngAcolyte();break
     case 'ship':caravan();break
     case 'soldier':guard(false);break
     case 'captain':guard(true);break
+    case 'empedocle':empedocle();break
     case 'ozmoroth':ozmoroth();break
     case 'pearl':pearl();break
     default:tar()

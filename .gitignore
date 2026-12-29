@@ -16,3 +16,9 @@ src/licensed/
 *.m4a
 *.aac
 *.flac
+
+*.onnx
+*.flac
+*.aiff
+*.bin
+*.stem.json

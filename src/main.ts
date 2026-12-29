@@ -1,7 +1,8 @@
 import './style.css'
 import {comic} from './comic'
 import {Stage,fly,pad,fresh,type Save} from './stage'
-import {Sound} from './audio'
+import {Sound,privateMode} from './audio'
+import {mapAlbum} from './album'
 import {puzzle,clues} from './puzzles'
 import {deck} from './disc'
 
@@ -10,16 +11,16 @@ const ui=document.querySelector<HTMLElement>('#ui')!
 const el=(s:string)=>document.getElementById(s)!
 const sound=new Sound()
 const stage=new Stage(screen.getContext('2d',{alpha:false})!,sound,event)
-const key='soglia.orbit.2'
+const key='soglia.orbit.3'
 let temporary=false
 function load(k:string){
   try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}
 }
 function persist(k:string,data:unknown){try{localStorage.setItem(k,JSON.stringify(data))}catch{temporary=true}}
-function empty(){return {version:2,last:0,runs:comic.map(fresh),complete:0,records:0}}
+function empty(){return {version:3,last:0,runs:comic.map(fresh),complete:0,records:0}}
 function read(){
   const o=load(key)
-  if(o?.version===2&&Number.isInteger(o.last)&&o.last>=0&&o.last<=14&&Array.isArray(o.runs)&&o.runs.length===14&&
+  if(o?.version===3&&Number.isInteger(o.last)&&o.last>=0&&o.last<=15&&Array.isArray(o.runs)&&o.runs.length===15&&
     o.runs.every((r:Save,i:number)=>r&&Number.isInteger(r.mask)&&r.mask>=0&&r.mask<8&&['roam','boss','clear','done'].includes(r.phase)&&
     (r.phase==='roam'||r.mask===7)&&(r.phase!=='boss'||comic[i].foe)))return o as ReturnType<typeof empty>
   return empty()
@@ -44,7 +45,7 @@ let padState:boolean[]=[]
 const page=()=>comic[n-1]
 const run=()=>db.runs[n-1]
 const count=(v:number)=>v.toString(2).split('1').length-1
-const names:Record<string,string>={capa:'Caparezza',terra:'Michele',idea:'Idea',darktar:'Darktar',magmarana:'Magmarana',frog:'Magmarana',pater:'Pater',blond:'Yanuhk',yanuhk:'Yanuhk',soldier:'Soldato matita',matita:'Soldato matita',ozmoroth:'Ozmoroth',pearl:'Perla',perla:'Perla',ship:'Airstream',enemy:'Catrame'}
+const names:Record<string,string>={capa:'Caparezza',terra:'Michele',idea:'Idea',darktar:'Darktar',magmarana:'Magmarana',frog:'Magmarana',pater:'Pater',blond:'Il Biondo',yanuhk:'Yanùhk',captain:'Capitan Fumetto',empedocle:'Empedocle',soldier:'Soldato matita',matita:'Soldato matita',ozmoroth:'Ozmoroth',pearl:'Perla',perla:'Perla',ship:'Airstream',enemy:'Catrame'}
 function save(){db.last=n;persist(key,db)}
 function toast(t:string){
   el('toast').textContent=t
@@ -69,8 +70,8 @@ function home(){
   change('menu',`<section class="home"><div class="eyebrow">ATTRAVERSO L’ODIO　×　SOGLIA ZERO</div>
   <div class="mast"><h1>ORBIT<br><span>ORBIT</span></h1>
   <nav>${db.last?btn('continue','Riprendi　'+pad(db.last),'primary'):''}${btn('new',db.last?'Nuova partita':'Inizia il viaggio',db.last?'':'primary')}
-  ${btn('levels','Capitoli　01—14')}${btn('settings','Opzioni e audio')}${btn('credits','Crediti')}</nav></div>
-  <footer>AVVENTURA A FUMETTI　 /　 EDIZIONE 2D　 ·　 V2.0</footer></section>`)
+  ${btn('levels','Capitoli　01—15')}${btn('settings','Opzioni e audio')}${btn('credits','Crediti')}${btn('full','Schermo intero')}</nav></div>
+  <footer>AVVENTURA A FUMETTI　 /　 EDIZIONE 2D　 ·　 V3.0 · ${privateMode?'PRIVATA':'15 CAPITOLI'}</footer></section>`)
 }
 function levels(){
   panel('levels','Scegli il capitolo',`<div class="levels">${comic.map((p,i)=>btn('level'+(i+1),`<b>${pad(i+1)}</b><span>${p.title}<small>${p.song}</small></span>${db.complete&(1<<i)?'✓':db.runs[i].mask?'◐':''}`)).join('')}</div>`,'menu')
@@ -78,13 +79,15 @@ function levels(){
 function credits(){
   panel('credits','Titoli di coda',`<p>Un gioco di Flavio Giorgio Guarini<br>Realizzazione assistita da Codex</p>
   <p>Adattamento indipendente da <i>Orbit Orbit</i> di Caparezza, edito da Sergio Bonelli Editore. Il percorso del disco e del manoscritto è ispirato ad <i>Attraverso l’odio</i> di Othelloman.</p>
-  <p>Dialoghi riscritti, grafica pixel originale e suoni Web Audio. Nessuna registrazione musicale degli artisti inclusa. Proposta non ufficiale.</p>${btn('menu','Menu principale','primary')}${btn('levels','Capitoli')}`)
+  <p>Dialoghi riscritti, grafica pixel originale e suoni Web Audio. ${privateMode?'Demo privata.':'Musica caricabile dal tuo dispositivo.'} Orbit Orbit di Caparezza e interludio extra di STRE. Proposta non ufficiale.</p>${btn('menu','Menu principale','primary')}${btn('levels','Capitoli')}`)
 }
 function options(){
   const box=(k:'muted'|'crt'|'reduced',label:string)=>`<label>${label}<input type="checkbox" name="${k}" ${settings[k]?'checked':''}></label>`
   panel('settings','Opzioni e audio',`<label>Volume <input type="range" min="0" max="100" value="${settings.volume}" name="volume"></label>
    ${box('muted','Silenzioso')}${box('crt','Scansione CRT')}${box('reduced','Movimento ridotto')}
    ${btn('test','Prova effetti')}
+   <label>Carica più brani <input type="file" id="album" accept="audio/*" multiple></label>
+   <small>Usa i titoli dei brani o i file da 01 a 15. Il 04 è l’interludio di STRE. I file restano sul tuo dispositivo.</small>
    <label>Traccia <select id="track">${comic.map((p,i)=>`<option value="${i+1}" ${i+1===n?'selected':''}>${pad(i+1)} · ${p.song}</option>`).join('')}</select></label>
    <label>Audio locale <input type="file" id="record" accept="audio/*"></label>
    <label>Tempi dei dialoghi <input type="file" id="cues" accept=".json"></label>
@@ -94,7 +97,7 @@ function options(){
 function begin(i:number,replay=false){
   n=i
   if(replay)db.runs[n-1]=fresh()
-  stage.load(n,run());sound.track(n);save()
+  stage.load(n,run());sound.track(run().mask?n:0);save()
   document.documentElement.style.setProperty('--accent',stage.accent)
   if(run().phase==='done')film('outro')
   else if(run().phase==='boss')film('alarm')
@@ -107,8 +110,8 @@ function film(which:'intro'|'dialog'|'alarm'|'outro'|'ending'){
     intro:[p.title,p.intro,'enter',fly(n)?'Decolla':'Entra'],
     dialog:[who,p.speech,'solve','Apri enigma'],
     alarm:[names[p.foe]||p.foe,'Il disegno si spezza! Tieni premuto Z o il pulsante Impulso. Schiva i colpi e svuota la barra avversaria.','fight','Combatti'],
-    outro:[p.song,p.outro,'next',n===14?'Epilogo':'Capitolo '+pad(n+1)],
-    ending:['PERLE IDEE','La pagina che credevi bianca era piena di possibilità. Le tue idee restano in orbita.　'+count(db.complete)+' / 14 capitoli attraversati.','credits','Titoli di coda']
+    outro:[p.song,p.outro,'next',n===15?'Epilogo':'Capitolo '+pad(n+1)],
+    ending:['PERLE IDEE','La pagina che credevi bianca era piena di possibilità. Le tue idee restano in orbita.　'+count(db.complete)+' / 15 capitoli attraversati.','credits','Titoli di coda']
   }[which]
   change(which,`<div class="film"><div class="filmhead"><span>${which==='outro'?'✦ FINE':which==='ending'?'EPILOGO':'CAP.'} ${pad(n)}　 /　 ${p.song}</span>${btn('menu','Menu','tiny')}</div>
     <div class="bubble"><div><h2>${story[0]}</h2><p id="type"></p></div>${btn(story[2],story[3],'primary')}${which==='outro'?btn('again','Rigioca','tiny'):''}</div></div>`)
@@ -164,11 +167,12 @@ function pause(){
    ${btn('resume','Riprendi','primary')}${btn('settings','Opzioni e audio')}${btn('restart','Ricomincia capitolo')}${btn('menu','Menu principale')}`)
 }
 function archive(){
-  panel('archive','Taccuino',clues[n-1].map((c,i)=>`<p>${pad(i+1)} · ${run().mask&(1<<i)?c:'Da scoprire'}</p>`).join('')+btn('disc','Disco e manoscritto　'+count(db.records)+'/14')+btn('play','Torna al gioco','primary'))
+  panel('archive','Taccuino',clues[n-1].map((c,i)=>`<p>${pad(i+1)} · ${run().mask&(1<<i)?c:'Da scoprire'}</p>`).join('')+btn('disc','Disco e manoscritto　'+count(db.records)+'/15')+btn('play','Torna al gioco','primary'))
 }
 function action(a:string){
   sound.unlock();sound.fx('tap')
   switch(a){
+    case 'full':if(document.fullscreenElement)void document.exitFullscreen();else if(document.documentElement.requestFullscreen)void document.documentElement.requestFullscreen().catch(()=>toast('Schermo intero non disponibile'));else toast('Usa lo schermo intero del browser');return
     case 'menu':home();return
     case 'levels':levels();return
     case 'new':if(db.last){panel('reset','Nuova partita',btn('erase','Azzera i progressi e riparti','primary'),'menu');return}begin(1);return
@@ -176,16 +180,16 @@ function action(a:string){
     case 'continue':begin(db.last);return
     case 'restart':panel('reset','Ricomincia?',btn('again','Riavvia questo capitolo','primary'),'resume');return
     case 'again':begin(n,true);return
-    case 'enter':case 'play':case 'fight':stage.auto=false
+    case 'enter':case 'play':case 'fight':if(sound.id!==n)sound.track(n);stage.auto=false
       if(a==='play'&&stage.x>=1290&&run().phase==='roam'&&run().mask===7)stage.x=1250
       play();return
     case 'auto':stage.use();return
     case 'pause':pause();return
     case 'resume':sound.resume();if(lastMode==='play')play();else film(lastMode as 'dialog'|'alarm'|'intro'|'outro'|'ending');return
     case 'settings':prior=mode;options();return
-    case 'apply':if(prior==='pause'){if(sound.id!==n)sound.track(n);action('resume')}else home();return
+    case 'apply':if(prior==='pause'){const id=lastMode==='intro'?0:n;if(sound.id!==id)sound.track(id);action('resume')}else home();return
     case 'solve':puzzleScreen();return
-    case 'next':if(n===14)film('ending');else begin(n+1);return
+    case 'next':if(n===15)film('ending');else begin(n+1);return
     case 'credits':credits();return
     case 'test':sound.fx('warp');return
     case 'archive':archive();return
@@ -215,10 +219,17 @@ ui.addEventListener('change',async e=>{
   if(!f.files?.length)return
   const id=+(el('track') as HTMLSelectElement).value
   sound.unlock()
+  if(f.id==='album'){
+    const tracks=mapAlbum([...Array.from(f.files)])
+    for(const [i,file] of tracks)sound.attach(i,file,false)
+    const skipped=f.files.length-tracks.size
+    el('status').textContent=tracks.size+' brani associati · '+[...tracks.keys()].sort((a,b)=>a-b).map(pad).join(' ')+(skipped?' · '+skipped+' esclusi, usa Audio locale per sceglierli manualmente.':'')
+    return
+  }
   if(f.id==='record'){
-    sound.attach(id,f.files[0])
-    el('status').textContent='Audio local · '+comic[id-1].song
-    sound.song?.addEventListener('error',()=>{if(el('status'))el('status').textContent='Audio non leggibile. Prova AAC o MP3.'})
+    sound.attach(id,f.files[0],false)
+    el('status').textContent='Audio locale · '+comic[id-1].song
+    if(prior==='pause'&&lastMode!=='intro'&&id===n)sound.track(0)
   }
   if(f.id==='cues')try{
     const list=JSON.parse(await f.files[0].text())
@@ -302,7 +313,7 @@ function frame(ms:number){
       }
       if(text&&typed<text.length){
         const x=Math.floor(age*42)
-        if(x>typed){if(typed%7===0)sound.fx('voice');typed=x;el('type').textContent=text.slice(0,x)}
+        if(x>typed){typed=x;el('type').textContent=text.slice(0,x)}
       }
       if(age<.2||['play','menu','intro','dialog','outro','ending','alarm','settings'].includes(mode))stage.paint(time,mode,age,settings.reduced)
     }
