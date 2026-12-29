@@ -1,57 +1,99 @@
-// No network requests or recorded material are required.
-const library=import.meta.glob<string>('./licensed/*.mp3',{eager:true,query:'?inline',import:'default'})
-export class Sound {
+// The audio bus analyses both the selected original master and the live game sounds.
+const files=import.meta.glob<string>('./licensed/*.{m4a,ogg}',{eager:true,query:'?inline',import:'default'})
+export const trackNames=Array.from({length:14},(_,i)=>String(i+1).padStart(2,'0'))
+export class Sound{
   ctx?:AudioContext
   master?:GainNode
+  analyser?:AnalyserNode
   song?:HTMLAudioElement
-  volume=.45
+  node?:MediaElementAudioSourceNode
+  bands=new Uint8Array(512)
+  samples=new Float32Array(1024)
+  bass=0;mid=0;high=0;rms=0;beat=0;hit=0;clock=0
+  avg=.01;previous=0;last=-2;lastLow=-2;floor=.01;volume=.58;muted=false;id=0
+  urls:Record<number,string>={}
+  cueIndex=0
+  cues:Record<number,{time:number,label:string}[]>={}
+  onCue=(label:string)=>{}
   unlock(){
     try{
       if(!this.ctx){
-        this.ctx=new AudioContext()
-        this.master=this.ctx.createGain()
-        this.master.connect(this.ctx.destination)
-        this.set(this.volume)
+        const c=this.ctx=new AudioContext()
+        this.master=c.createGain()
+        this.analyser=c.createAnalyser()
+        this.analyser.fftSize=1024
+        this.analyser.smoothingTimeConstant=.48
+        this.analyser.connect(this.master).connect(c.destination)
+        this.mix()
       }
       if(this.ctx.state==='suspended')void this.ctx.resume().catch(()=>{})
     }catch{}
   }
-  set(value:number){
-    this.volume=value
-    if(this.master)this.master.gain.value=value*.35
-    if(this.song)this.song.volume=value*.65
+  mix(){if(this.master)this.master.gain.setTargetAtTime(this.muted?0:this.volume, this.ctx!.currentTime,.01)}
+  attach(n:number,file:File){
+    if(this.urls[n])URL.revokeObjectURL(this.urls[n])
+    this.urls[n]=URL.createObjectURL(file)
+    this.track(n)
   }
+  pause(){this.song?.pause();if(this.ctx)void this.ctx.suspend().catch(()=>{})}
+  resume(){this.unlock();if(this.song)void this.song.play().catch(()=>{})}
   track(n:number){
     this.song?.pause()
+    this.node?.disconnect()
     this.song=undefined
-    const url=library['./licensed/'+String(n).padStart(2,'0')+'.mp3']
-    if(url){
-      this.song=new Audio(url)
-      this.song.loop=true
-      this.set(this.volume)
-      void this.song.play().catch(()=>{})
+    this.node=undefined
+    this.cueIndex=0
+    this.clock=0
+    this.id=n
+    const base='./licensed/'+trackNames[n-1]
+    const path=this.urls[n]||files[base+'.m4a']||files[base+'.ogg']
+    if(path&&this.ctx&&this.analyser){
+      const a=this.song=new Audio(path)
+      a.loop=true
+      this.node=this.ctx.createMediaElementSource(a)
+      this.node.connect(this.analyser)
+      void a.play().catch(()=>{})
     }
   }
-  ping(freq=450,time=.13,end=freq*.63,type:OscillatorType='sine',delay=0){
-    const c=this.ctx
-    if(!this.master||!c||!this.volume)return
-    const start=c.currentTime+delay,o=c.createOscillator(),v=c.createGain()
-    o.type=type
-    o.frequency.setValueAtTime(freq,start)
-    o.frequency.exponentialRampToValueAtTime(end,start+time)
-    v.gain.setValueAtTime(.0001,start)
-    v.gain.exponentialRampToValueAtTime(.75,start+.012)
-    v.gain.exponentialRampToValueAtTime(.0001,start+time)
-    o.connect(v).connect(this.master)
-    o.start(start)
-    o.stop(start+time+.025)
+  sample(dt:number){
+    if(!this.analyser||!this.ctx||this.ctx.state!=='running')return
+    const a=this.analyser
+    a.getByteFrequencyData(this.bands)
+    a.getFloatTimeDomainData(this.samples)
+    const hz=this.ctx.sampleRate/a.fftSize
+    const level=(lo:number,hi:number)=>{
+      let sum=0,k=0
+      for(let j=Math.ceil(lo/hz);j<Math.min(this.bands.length,Math.ceil(hi/hz));j++){sum+=this.bands[j]**2;k++}
+      return Math.sqrt(sum/Math.max(1,k))/255
+    }
+    this.bass=level(25,240);this.mid=level(240,2600);this.high=level(2600,14000)
+    let sum=0
+    for(const s of this.samples)sum+=s*s
+    this.rms=Math.sqrt(sum/this.samples.length)
+    const flux=Math.max(0,this.rms-this.previous)
+    const t=this.ctx.currentTime
+    this.previous=this.rms
+    this.beat=Math.max(0,this.beat-dt*3)
+    this.hit=Math.max(0,this.hit-dt*4.5)
+    if(flux>Math.max(.009,this.avg*1.72)&&t-this.last>.115){this.hit=1;this.last=t}
+    if(this.bass>Math.max(.095,this.floor*1.28)&&t-this.lastLow>.22){this.beat=1;this.lastLow=t}
+    this.avg+=(flux-this.avg)*Math.min(1,dt*2.7)
+    this.floor+=(this.bass-this.floor)*Math.min(1,dt*2.2)
+    const now=this.song?.currentTime??this.clock+dt
+    if(now<this.clock)this.cueIndex=0
+    this.clock=now
+    const list=this.cues[this.id]||[]
+    while(this.song&&this.cueIndex<list.length&&list[this.cueIndex].time<=now)this.onCue(list[this.cueIndex++].label)
   }
-  effect(id:'gate'|'alarm'|'step'|'get'|'bad'|'tap'){
-    if(id==='gate'){this.ping(82,2.1,160);this.ping(980,1.18,1010,'sine',.26)}
-    if(id==='alarm'){this.ping(150,1.7,30,'triangle');this.ping(55,2.6,112,'sine',.42)}
-    if(id==='get'){this.ping(550,.42,590);this.ping(970,.41,1010,'sine',.08)}
-    if(id==='step')this.ping(86,.14,33,'triangle')
-    if(id==='bad')this.ping(124,.35,44,'triangle')
-    if(id==='tap')this.ping(680,.067,280)
+  fx(kind:'pick'|'up'|'blast'|'hit'|'tap'|'warp'|'voice'){
+    const c=this.ctx
+    if(!c||!this.analyser)return
+    const [f,to,d,v]=({pick:[630,1720,.28,.16],up:[175,510,.16,.11],blast:[1300,85,.21,.115],hit:[130,39,.32,.26],tap:[720,340,.07,.07],warp:[68,224,1.15,.22],voice:[286,238,.055,.034]})[kind]
+    const o=c.createOscillator(),g=c.createGain(),t=c.currentTime
+    o.type=kind==='voice'||kind==='blast'?'square':'triangle'
+    o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+d)
+    g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.007);g.gain.exponentialRampToValueAtTime(.0001,t+d)
+    o.connect(g).connect(this.analyser)
+    o.start();o.stop(t+d+.02)
   }
 }

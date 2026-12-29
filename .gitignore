@@ -12,3 +12,7 @@ dist/
 .DS_Store
 private/
 src/licensed/
+
+*.m4a
+*.aac
+*.flac
