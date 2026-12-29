@@ -15,7 +15,6 @@ const message=[
   'Ho disegnato il porto dove ricordavo la tua casa. Mi sono accorto dopo che era la nostra.',
   'Una copia di questo disco è partita con te. L’altra ha tenuto aperta la porta per tutti questi anni.'
 ]
-message.splice(3,0,'Il segnale è tornato più debole. Ma adesso so dove cercarti.')
 export const serial=(n:number)=>String(71+(n-1)*17).padStart(3,'0')
 export function deck(host:HTMLElement,n:number,found:boolean,unlock:()=>void,click:()=>void){
   const wanted=serial(n)

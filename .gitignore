@@ -20,5 +20,5 @@ src/licensed/
 *.aiff
 *.bin
 *.stem.json
-!release/audio/0[1-9].m4a
-!release/audio/1[0-5].m4a
+!release/album/0[1-9].m4a
+!release/album/1[0-4].m4a

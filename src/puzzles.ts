@@ -293,9 +293,6 @@ export const programs: Program[] = [
 ]
 
 // No global listeners, dynamic user content, timers or hidden state shared across consoles.
-clues.splice(3,0,['Segui la scia luminosa.', 'Poi compi un’orbita.', 'La torre riceve il segnale.'])
-programs.splice(3,0,{...programs[0],title:'Eco di ritorno',objective:'Ricostruisci il percorso del segnale riflesso.',
-  help:['La torre riceve per ultima.', 'Scia → Orbita → Torre.'],play:ordering([2,0,1],'Eco fuori fase. Riparti dalla scia.'),passed:v=>equal(v,[2,0,1])})
 export function puzzle(host: HTMLElement, chapter: number, solved: () => void, feedback: (ok: boolean) => void): () => void {
   const program = programs[chapter-1]!
   const root = document.createElement('section')

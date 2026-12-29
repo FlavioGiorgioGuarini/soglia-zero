@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
-case "${1:-}" in 0[1-9]|1[0-5]) ;; *) echo "Usa 01–15 e il percorso assoluto del master"; exit 2 ;; esac
+case "${1:-}" in 0[1-9]|1[0-4]) ;; *) echo "Usa 01–14 e il percorso assoluto del master"; exit 2 ;; esac
 test -f "$2"
 mkdir -p src/licensed .local/masters
 wav=.local/masters/$1.wav

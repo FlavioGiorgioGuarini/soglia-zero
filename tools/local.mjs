@@ -29,9 +29,9 @@ const types={
 const routes=[
   /^index\.html$/,
   /^assets\/[A-Za-z0-9_-]+\.(?:js|css|png|webp|woff2)$/,
-  /^audio\/(?:0[1-9]|1[0-5])\.(?:m4a|aac|ogg|flac)$/,
-  /^stems\/(?:0[1-9]|1[0-5])-(?:base|voice)\.(?:flac|m4a|aac|ogg)$/,
-  /^stems\/(?:0[1-9]|1[0-5]|tempo|manifest|spoken)\.json$/
+  /^album\/(?:0[1-9]|1[0-4])\.(?:m4a|aac|ogg|flac)$/,
+  /^stems\/(?:0[1-9]|1[0-4])-(?:base|voice)\.(?:flac|m4a|aac|ogg)$/,
+  /^stems\/(?:0[1-9]|1[0-4]|tempo|manifest|spoken)\.json$/
 ]
 
 // Raw, ASCII-only relative paths. No URL decoding or directory requests.

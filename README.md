@@ -2,23 +2,23 @@
 
 [Gioca su GitHub Pages](https://flaviogiorgioguarini.github.io/soglia-zero/)
 
-Avventura 2D indipendente in 15 livelli. Adattamento dal fumetto *Orbit Orbit* di Caparezza, Sergio Bonelli Editore. Scenari e sprite ricreati in pixel art, dialoghi riscritti per il gioco. Il percorso opzionale del manoscritto e del vinile è una proposta ispirata ad *Attraverso l’odio* di Othelloman. Nessuna affiliazione ufficiale.
+Avventura 2D indipendente in 14 livelli. Adattamento dal fumetto *Orbit Orbit* di Caparezza, Sergio Bonelli Editore. Scenari e sprite ricreati in pixel art, dialoghi riscritti per il gioco. Il percorso opzionale del manoscritto e del vinile è una proposta ispirata ad *Attraverso l’odio* di Othelloman. Nessuna affiliazione ufficiale.
 
 ## Gioca
 
-Usa A e D o le frecce. Spazio o W per saltare. Nei capitoli 01, 04, 08, 09, 13 e 14 vola anche in verticale con W e S. Raccogli tre oggetti, raggiungi il personaggio, leggi la scena e risolvi l’enigma. Premi Avanza o E per seguire automaticamente il percorso fino all’incontro. Nei capitoli 05, 08, 10 e 12 tieni premuto Z oppure Impulso e schiva i colpi. Attraversa il varco per terminare ciascuna tappa.
+Usa A e D o le frecce. Spazio o W per saltare. Nei capitoli 01, 07, 08, 12 e 13 vola anche in verticale con W e S. Raccogli tre oggetti, raggiungi il personaggio, leggi la scena e risolvi l’enigma. Premi Avanza o E per seguire automaticamente il percorso fino all’incontro. Nei capitoli 04, 07, 09 e 11 tieni premuto Z oppure Impulso e schiva i colpi. Attraversa il varco per terminare ciascuna tappa.
 
 Usa Esc per la pausa, I per gli indizi. Il salvataggio locale conserva gli oggetti, la fase e i capitoli completati. La versione 3 tiene separati i salvataggi dalle due edizioni precedenti. Opzioni per volume, muto, movimento ridotto e CRT. La superficie Canvas 640 × 360 viene ingrandita a fattori interi dove lo spazio lo consente. Su telefoni piccoli prova l’orientamento orizzontale.
 
 ## Audio e diritti
 
-Il brano parte dopo la scena introduttiva con Entra o Decolla. La distribuzione web include copie AAC dei 15 file forniti per il gioco. WAV, stem isolate, video e scansioni sono esclusi. Le registrazioni restano dei rispettivi titolari. Il livello 04 è un interludio aggiuntivo associato a Spaventapasseri di STRE. I 14 capitoli dell’album restano nell’ordine del fumetto. In Opzioni e audio puoi associare più file per titolo o numerazione da 01 a 15. Per un singolo brano scegli il capitolo e seleziona la registrazione autorizzata dal dispositivo. Il file rimane nel browser fino alla chiusura o ricarica. Puoi importare nello stesso modo un elenco JSON di eventi verificati con campi time in secondi e label testuale. Il motore segue currentTime. Non sono inclusi tempi musicali inventati.
+Il brano parte dopo la scena introduttiva con Entra o Decolla. La distribuzione web include copie AAC dei 14 brani di Orbit Orbit per il gioco. WAV, stem isolate, video e scansioni sono esclusi. Le registrazioni restano dei rispettivi titolari. I 14 capitoli dell’album restano nell’ordine del fumetto. In Opzioni e audio puoi associare più file per titolo o numerazione da 01 a 14. Per un singolo brano scegli il capitolo e seleziona la registrazione autorizzata dal dispositivo. Il file rimane nel browser fino alla chiusura o ricarica. Puoi importare nello stesso modo un elenco JSON di eventi verificati con campi time in secondi e label testuale. Il motore segue currentTime. Non sono inclusi tempi musicali inventati.
 
 Per la sola preparazione locale usa `sh tools/import-audio.sh 01 /percorso/master.flac`. FFmpeg crea una copia WAV e le varianti OGG e AAC. I file in src/licensed sono esclusi da Git e dalla build pubblica. Controlla i diritti prima di distribuire una copia con registrazioni.
 
 ## Sviluppo
 
-Node 24. Esegui `npm ci --ignore-scripts`, `npm run dev`, `npm test`, `npm run build` e `node tools/offline.mjs` per ottenere il file HTML autonomo. Il lanciatore locale usa la stessa cartella dist tramite Node su 127.0.0.1. La pipeline Pages pubblica dist dopo ogni push riuscito su main. Il tag v2.0.0 conserva la versione a 14 capitoli.
+Node 24. Esegui `npm ci --ignore-scripts`, `npm run dev`, `npm test`, `npm run build`. Per giocare offline copia tools/local.mjs e tools/launch.command nella cartella dist e apri launch.command su Mac con Node installato tramite Homebrew. Il lanciatore locale usa la stessa cartella dist tramite Node su 127.0.0.1. La pipeline Pages pubblica dist dopo ogni push riuscito su main. Il tag v2.0.0 conserva la versione a 14 capitoli.
 
 Per il test completo usa `node tools/run2d.mjs webkit http://127.0.0.1:4173/ .local/results` dopo npm run preview. È supportato anche chromium. La variabile BROWSER_PATH può indicare un eseguibile Playwright già disponibile.
 

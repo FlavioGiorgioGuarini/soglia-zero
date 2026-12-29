@@ -5,9 +5,10 @@ const W=112,H=94,X=56,Y=91
 const atlas = new Map<string,{canvas:HTMLCanvasElement, drawn:Set<number>}>()
 const ink='#160f25',cream='#fff1d2',ice='#bfeafa',gold='#ffd76a',red='#d5333d',ruby='#761631'
 const aliases:Record<string,string>={biondo:'blond','yanùhk':'yanuhk',matita:'soldier',perla:'pearl',osmoroth:'ozmoroth'}
-export function sprite(c:C,id:string,x:number,y:number,t:number,pose:string,flip:boolean,scale:number):void{
+export function sprite(c:C,id:string,x:number,y:number,t:number,pose:string,flip:boolean,scale:number,open=-1):void{
   id=aliases[id]??id
-  const key=id+':'+pose
+  const mouth=open<0?-1:Math.round(Math.min(1,open)*3)
+  const key=id+':'+pose+':'+mouth
   const f=Math.floor(Math.abs(t)*(pose==='walk'?12:pose==='attack'?15:pose==='talk'?9:5))%8
   let strip=atlas.get(key)
   if(!strip){
@@ -22,7 +23,7 @@ export function sprite(c:C,id:string,x:number,y:number,t:number,pose:string,flip
     ctx.save()
     ctx.beginPath();ctx.rect(u,v,W,H);ctx.clip()
     ctx.translate(u+X,v+Y)
-    paint(ctx,id,f,pose)
+    paint(ctx,id,f,pose,mouth)
     ctx.restore()
     strip.drawn.add(f)
   }
@@ -34,7 +35,7 @@ export function sprite(c:C,id:string,x:number,y:number,t:number,pose:string,flip
   c.restore()
 }
 
-function paint(c:C,id:string,f:number,pose:string){
+function paint(c:C,id:string,f:number,pose:string,lip:number){
   const round=Math.round
   const rect=(x:number,y:number,w:number,h:number,col:string)=>{
     c.fillStyle=col;c.fillRect(round(x),round(y),round(w),round(h))
@@ -72,7 +73,7 @@ function paint(c:C,id:string,f:number,pose:string){
   const wave=[0,1,2,1,0,-1,-2,-1][f], stride=walk?[0,5,7,5,0,-5,-7,-5][f]:0
   const bob=walk?[0,-1,-2,-1,0,-1,-2,-1][f]:leap?-2:hit?2:(f>=3&&f<=5?-1:0)
   const reach=strike?[0,2,8,13,12,8,4,0][f]:0
-  const mouth=talk?[1,3,2,0,2,1,0,3][f]:hit||strike?2:0
+  const mouth=lip>=0?lip:talk?[1,3,2,0,2,1,0,3][f]:hit||strike?2:0
   const blink=f===7&&!talk&&!walk
   function glint(x:number,y:number,col:string,r=2){
     rect(x-r,y,2*r+1,1,col);rect(x,y-r,1,2*r+1,col);dot(x,y,'#ffffff')

@@ -21,14 +21,14 @@ await p.addInitScript(()=>{
 })
 try{
  await p.goto(url)
- await p.waitForFunction(()=>document.querySelector('#world').getContext('2d').getImageData(450,90,1,1).data[0]>25)
+ await p.waitForFunction(()=>document.querySelector('.cover')?.naturalWidth>0)
  await p.waitForTimeout(650)
  await p.screenshot({path:join(output,'00-cover.jpg')})
- for(let i=1;i<=15;i++){
+ for(let i=1;i<=14;i++){
   await hit('levels');await hit('level'+i)
   const title=await p.locator('.bubble h2').innerText()
   assert.equal(await p.evaluate(()=>window.songs.filter(x=>!x.paused).length),0,'Music started during the opening scene')
-  if([2,5,9,15].includes(i)){await p.waitForTimeout(750);await p.screenshot({path:join(output,i+'-scene.jpg')})}
+  if([2,4,8,14].includes(i)){await p.waitForTimeout(750);await p.screenshot({path:join(output,i+'-scene.jpg')})}
   await hit('enter')
   await p.waitForFunction(()=>window.media?.currentTime>.34||window.media?.error)
   await p.evaluate(()=>{window.v=0})

@@ -1,7 +1,9 @@
+import {Score} from './score'
 // The audio bus analyses both the selected original master and the live game sounds.
 
-export const trackNames=Array.from({length:15},(_,i)=>String(i+1).padStart(2,'0'))
+export const trackNames=Array.from({length:14},(_,i)=>String(i+1).padStart(2,'0'))
 export class Sound{
+  score=new Score()
   ctx?:AudioContext
   master?:GainNode
   analyser?:AnalyserNode
@@ -40,6 +42,7 @@ export class Sound{
   track(n:number){
     const previous=this.song
     this.node?.disconnect()
+    this.score.dispose()
     if(previous){
       previous.pause()
       previous.removeAttribute('src')
@@ -51,17 +54,20 @@ export class Sound{
     this.cueIndex=0
     this.clock=0
     this.id=n
-    const path=this.urls[n]||(n>0?'./audio/'+trackNames[n-1]+'.m4a':'')
+    const path=this.urls[n]||(n>0?'./album/'+trackNames[n-1]+'.m4a':'')
     if(path&&this.ctx&&this.analyser){
       const a=this.song=new Audio(path)
       a.loop=true
       a.preload='auto'
       this.node=this.ctx.createMediaElementSource(a)
-      this.node.connect(this.analyser)
+      if(!this.urls[n]){
+        this.score.connect(this.ctx,this.node,this.analyser)
+        void this.score.load(n)
+      }else this.node.connect(this.analyser)
       void a.play().catch(()=>{})
     }
   }
-  sample(dt:number){
+  sample(dt:number,mode:string){
     if(!this.analyser||!this.ctx||this.ctx.state!=='running')return
     const a=this.analyser
     a.getByteFrequencyData(this.bands)
@@ -88,10 +94,16 @@ export class Sound{
     const now=this.song?.currentTime??this.clock+dt
     if(now<this.clock)this.cueIndex=0
     this.clock=now
+    if(this.song&&this.score.data){
+      this.score.update(now,mode)
+      this.beat=Math.max(this.beat*.52,this.score.pulse)
+      this.hit=Math.max(this.hit,this.score.transient)
+    }
     const list=this.cues[this.id]||[]
     while(this.song&&this.cueIndex<list.length&&list[this.cueIndex].time<=now)this.onCue(list[this.cueIndex++].label)
   }
   fx(kind:'pick'|'up'|'blast'|'hit'|'tap'|'warp'|'voice'){
+    if(this.song)this.score.trigger(kind)
     const c=this.ctx
     if(!c||!this.analyser||this.song||kind==='voice')return
     const [f,to,d,v]=({pick:[630,1720,.28,.16],up:[175,510,.16,.11],blast:[1300,85,.21,.115],hit:[130,39,.32,.26],tap:[720,340,.07,.07],warp:[68,224,1.15,.22],voice:[286,238,.055,.034]})[kind]

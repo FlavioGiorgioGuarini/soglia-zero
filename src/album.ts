@@ -10,9 +10,8 @@ export function identify(name:string){
   const base=simplify(name.replace(/\.[^.]*$/,''))
   const prefix=base.match(/^(?:track |traccia )?(0?[1-9]|1[0-5])(?: |$)/)
   const title=simplify(prefix?base.slice(prefix[0].length):base).replace(/ (official audio|video ufficiale)$/,'')
-  const index=comic.findIndex(p=>simplify(p.song)===title||(p.song.startsWith('Spaventapasseri')&&/^(stre )?spaventapasseri$/.test(title)))+1
-  if(prefix&&index&&Number(prefix[1])!==index)return 0
-  return index||(!title?Number(prefix?.[1]||0):0)
+  const index=comic.findIndex(p=>simplify(p.song)===title)+1
+  return index||(!title&&Number(prefix?.[1])<=comic.length?Number(prefix?.[1]):0)
 }
 export function mapAlbum<T extends {name:string}>(files:T[]){
   const tracks=new Map<number,T>()

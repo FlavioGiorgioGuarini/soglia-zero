@@ -5,15 +5,8 @@ import assert from 'node:assert/strict'
 import {mkdir, writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {chromium,webkit} from 'playwright'
-import {paths as originalPaths,verify as originalVerify} from './solve.mjs'
-
-// The interlude slots into the fourth position on the fifteen-track edition.
-// Accept either the original public puzzle fixtures or their updated table.
-const paths=originalPaths.slice()
-const verify=new Set([...originalVerify].map(n=>paths.length===14&&n>=4?n+1:n))
-if(paths.length===14)paths.splice(3,0,[2,0,1])
-assert.equal(paths.length,15,'Expected 15 puzzle fixtures')
-
+import {paths,verify} from './solve.mjs'
+assert.equal(paths.length,14)
 const [kind,url,directory]=process.argv.slice(2)
 const api={chromium,webkit}[kind]
 const audioTiming=process.argv.includes('--check-audio-clock')
@@ -72,7 +65,7 @@ const objective=async()=>page.locator('#objective').innerText({timeout:1800})
 // Input sheet for the current placement of platforms and flying pickups.
 // No coordinates are obtained from the game at runtime.
 async function traverse(n,tag){
-  const flight=[1,4,8,9,13,14].includes(n)
+  const flight=[1,7,8,12,13].includes(n)
   const pxPerSecond=242, flySpeed=274
   const crossing=x=>(x-64)*1000/pxPerSecond
   let elapsed=0,altitude=210
@@ -130,7 +123,7 @@ try{
   await run(260)
   await screen('menu')
   await action('new')
-  for(let n=1;n<=15;n++){
+  for(let n=1;n<=14;n++){
     const tag=String(n).padStart(2,'0')
     await screen('intro')
     const title=await page.locator('#ui .bubble h2').innerText()
@@ -151,11 +144,10 @@ try{
     part.audioHud=part.pickups.map(p=>p.hearts.split('♫')[1]?.trim()||null)
     await action('solve')
     await screen('puzzle')
-    if(n===4)await photo(tag+'-interlude')
     for(const choice of paths[n-1])await activate('.pzl [data-pick="'+choice+'"]')
     if(verify.has(n))await activate('.pzl [data-do="verify"]')
     part.puzzle='PASS'
-    if([5,8,10,12].includes(n)){
+    if([4,7,9,11].includes(n)){
       await screen('alarm')
       await action('fight')
       await screen('play')
@@ -177,7 +169,7 @@ try{
     assert(part.end.length>20)
     await photo(tag+'-outro')
     await action('next')
-    await screen(n===15?'ending':'intro')
+    await screen(n===14?'ending':'intro')
     part.status='PASS'
     console.log(tag,title,'PASS',part.boss?'boss':'',part.pickups.map(p=>p.hearts.trim()).join(' '))
     part=undefined
@@ -185,7 +177,7 @@ try{
   }
   await run(4100)
   summary.ending=await page.locator('#type').innerText()
-  assert.match(summary.ending,/15\s*\/\s*15/)
+  assert.match(summary.ending,/14\s*\/\s*14/)
   await photo('16-ending')
   await action('credits')
   await screen('credits')
@@ -209,6 +201,6 @@ try{
   process.exitCode=1
 }finally{
   await save()
-  console.log(summary.status,summary.chapters.filter(p=>p.status==='PASS').length+'/15',summary.seconds+'s',summary.errors.slice(0,3))
+  console.log(summary.status,summary.chapters.filter(p=>p.status==='PASS').length+'/14',summary.seconds+'s',summary.errors.slice(0,3))
   await browser?.close()
 }
