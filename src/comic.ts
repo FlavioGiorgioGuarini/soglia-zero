@@ -94,7 +94,7 @@ export const comic = [
   {
     title: 'PLANET NOSTOS', song: 'Cosmonaufrago',
     intro: 'Il modulo va alla deriva. Dagli altoparlanti parla l’Universo. Un astronauta galleggia fuori dal finestrino. Kria-Taur si allontana sempre di più.',
-    ally: 'capa', speech: 'Ho in mano la Perla e neppure una leva per tornare indietro. Però quel tasto rosso ha fatto uscire un microfono. Prova. Qualcuno mi sente?',
+    ally: 'speaker', speech: 'Sono l’Universo. Quel tasto rosso farà uscire un microfono. La Perla non basta per tornare a casa. Dimmi cosa ti tiene ancora legato alla Terra.',
     item: 'impulsi vocali', foe: '',
     outro: 'La voce si incide sul nastro. Nostos è la Terra. Il modulo attraversa l’atmosfera, sprofonda in mare. Una crepa si allunga sul vetro.'
   },

@@ -1,7 +1,7 @@
 import './style.css'
 import {comic} from './comic'
 import {Stage,fly,pad,fresh,type Save} from './stage'
-import {Sound,privateMode} from './audio'
+import {Sound} from './audio'
 import {mapAlbum} from './album'
 import {puzzle,clues} from './puzzles'
 import {deck} from './disc'
@@ -11,6 +11,11 @@ const ui=document.querySelector<HTMLElement>('#ui')!
 const el=(s:string)=>document.getElementById(s)!
 const sound=new Sound()
 const stage=new Stage(screen.getContext('2d',{alpha:false})!,sound,event)
+for(const [key,file] of Object.entries(import.meta.glob<string>('./art/*.webp',{query:'?inline',import:'default',eager:true}))){
+  const img=new Image()
+  img.src=file
+  stage.art[key.match(/(menu|scene[0-9]+)/)![0]]=img
+}
 const key='soglia.orbit.3'
 let temporary=false
 function load(k:string){
@@ -45,7 +50,7 @@ let padState:boolean[]=[]
 const page=()=>comic[n-1]
 const run=()=>db.runs[n-1]
 const count=(v:number)=>v.toString(2).split('1').length-1
-const names:Record<string,string>={capa:'Caparezza',terra:'Michele',idea:'Idea',darktar:'Darktar',magmarana:'Magmarana',frog:'Magmarana',pater:'Pater',blond:'Il Biondo',yanuhk:'Yanùhk',captain:'Capitan Fumetto',empedocle:'Empedocle',soldier:'Soldato matita',matita:'Soldato matita',ozmoroth:'Ozmoroth',pearl:'Perla',perla:'Perla',ship:'Airstream',enemy:'Catrame'}
+const names:Record<string,string>={capa:'Caparezza',terra:'Michele',idea:'Idea',darktar:'Darktar',magmarana:'Magmarana',frog:'Magmarana',pater:'Pater',blond:'Il Biondo',yanuhk:'Yanùhk',captain:'Capitan Fumetto',empedocle:'Empedocle',speaker:'Universo',soldier:'Soldato matita',matita:'Soldato matita',ozmoroth:'Ozmoroth',pearl:'Perla',perla:'Perla',ship:'Airstream',enemy:'Catrame'}
 function save(){db.last=n;persist(key,db)}
 function toast(t:string){
   el('toast').textContent=t
@@ -71,7 +76,7 @@ function home(){
   <div class="mast"><h1>ORBIT<br><span>ORBIT</span></h1>
   <nav>${db.last?btn('continue','Riprendi　'+pad(db.last),'primary'):''}${btn('new',db.last?'Nuova partita':'Inizia il viaggio',db.last?'':'primary')}
   ${btn('levels','Capitoli　01—15')}${btn('settings','Opzioni e audio')}${btn('credits','Crediti')}${btn('full','Schermo intero')}</nav></div>
-  <footer>AVVENTURA A FUMETTI　 /　 EDIZIONE 2D　 ·　 V3.0 · ${privateMode?'PRIVATA':'15 CAPITOLI'}</footer></section>`)
+  <footer>AVVENTURA A FUMETTI　 /　 EDIZIONE 2D　 ·　 V3.1 · 15 CAPITOLI</footer></section>`)
 }
 function levels(){
   panel('levels','Scegli il capitolo',`<div class="levels">${comic.map((p,i)=>btn('level'+(i+1),`<b>${pad(i+1)}</b><span>${p.title}<small>${p.song}</small></span>${db.complete&(1<<i)?'✓':db.runs[i].mask?'◐':''}`)).join('')}</div>`,'menu')
@@ -79,19 +84,19 @@ function levels(){
 function credits(){
   panel('credits','Titoli di coda',`<p>Un gioco di Flavio Giorgio Guarini<br>Realizzazione assistita da Codex</p>
   <p>Adattamento indipendente da <i>Orbit Orbit</i> di Caparezza, edito da Sergio Bonelli Editore. Il percorso del disco e del manoscritto è ispirato ad <i>Attraverso l’odio</i> di Othelloman.</p>
-  <p>Dialoghi riscritti, grafica pixel originale e suoni Web Audio. ${privateMode?'Demo privata.':'Musica caricabile dal tuo dispositivo.'} Orbit Orbit di Caparezza e interludio extra di STRE. Proposta non ufficiale.</p>${btn('menu','Menu principale','primary')}${btn('levels','Capitoli')}`)
+  <p>Dialoghi riscritti, grafica pixel originale e suoni Web Audio. Fondali aggiuntivi creati con Higgsfield. Musiche originali incluse. Orbit Orbit di Caparezza e interludio extra di STRE. Proposta non ufficiale.</p>${btn('menu','Menu principale','primary')}${btn('levels','Capitoli')}`)
 }
 function options(){
   const box=(k:'muted'|'crt'|'reduced',label:string)=>`<label>${label}<input type="checkbox" name="${k}" ${settings[k]?'checked':''}></label>`
   panel('settings','Opzioni e audio',`<label>Volume <input type="range" min="0" max="100" value="${settings.volume}" name="volume"></label>
    ${box('muted','Silenzioso')}${box('crt','Scansione CRT')}${box('reduced','Movimento ridotto')}
    ${btn('test','Prova effetti')}
-   <label>Carica più brani <input type="file" id="album" accept="audio/*" multiple></label>
-   <small>Usa i titoli dei brani o i file da 01 a 15. Il 04 è l’interludio di STRE. I file restano sul tuo dispositivo.</small>
+   <label>Sostituisci più brani <input type="file" id="album" accept="audio/*" multiple></label>
+   <small>Musiche già incluse. Per sostituirle usa i titoli dei brani o i file da 01 a 15. Il 04 è l’interludio di STRE. I file restano sul tuo dispositivo.</small>
    <label>Traccia <select id="track">${comic.map((p,i)=>`<option value="${i+1}" ${i+1===n?'selected':''}>${pad(i+1)} · ${p.song}</option>`).join('')}</select></label>
    <label>Audio locale <input type="file" id="record" accept="audio/*"></label>
    <label>Tempi dei dialoghi <input type="file" id="cues" accept=".json"></label>
-   <small id="status">Usa una registrazione autorizzata. I file restano in memoria solo durante questa sessione.</small>
+   <small id="status">Le sostituzioni restano in memoria solo durante questa sessione.</small>
    ${btn('apply','Salva e torna','primary')}`)
 }
 function begin(i:number,replay=false){
@@ -109,7 +114,7 @@ function film(which:'intro'|'dialog'|'alarm'|'outro'|'ending'){
   const story={
     intro:[p.title,p.intro,'enter',fly(n)?'Decolla':'Entra'],
     dialog:[who,p.speech,'solve','Apri enigma'],
-    alarm:[names[p.foe]||p.foe,'Il disegno si spezza! Tieni premuto Z o il pulsante Impulso. Schiva i colpi e svuota la barra avversaria.','fight','Combatti'],
+    alarm:[names[p.foe]||p.foe,'Tieni premuto Z o Impulso e schiva i colpi. Ogni risposta apre un varco.','fight','Combatti'],
     outro:[p.song,p.outro,'next',n===15?'Epilogo':'Capitolo '+pad(n+1)],
     ending:['PERLE IDEE','La pagina che credevi bianca era piena di possibilità. Le tue idee restano in orbita.　'+count(db.complete)+' / 15 capitoli attraversati.','credits','Titoli di coda']
   }[which]

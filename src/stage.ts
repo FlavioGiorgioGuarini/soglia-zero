@@ -1,3 +1,4 @@
+import {relic,speaker} from './relics'
 import {backdrop} from './backdrop'
 import {sprite} from './sprites'
 import {comic} from './comic'
@@ -18,6 +19,7 @@ export class Stage{
   x=54;y=304;vy=0;ground=true;scroll=0;face=false;time=0;auto=false;walk=false
   hp=5;enemyHp=6;hit=0;hurt=0;cool=0;attack=0;enemyCool=.95
   shots:Shot[]=[];dust:Particle[]=[];pop='';duration=0;popX=0;popY=0
+  art:Record<string,HTMLImageElement>={}
   keys=new Set<string>()
   n=1;run=fresh();speed=0
   constructor(public c:CanvasRenderingContext2D,public sound:Sound,public event:(type:string)=>void){}
@@ -168,7 +170,16 @@ export class Stage{
     c.fillStyle='#100e29';c.fillRect(0,0,640,360)
     if(!reduce&&this.hurt>.94&&mode==='play')c.translate(round(sin(t*97)*2),round(cos(t*82)*2))
     c.save()
-    backdrop(c,n===4?13:n>4?n-1:n,k,round(scroll),bass,s.mid,s.high)
+    const film=['intro','dialog','alarm','outro','ending'].includes(mode)
+    const plate=this.art[hero?'menu':'scene'+n]
+    if((hero||film)&&plate?.complete&&plate.naturalWidth){
+      const offset=round((reduce?0:sin(k*.23))*6)
+      const w=round(650+(hero?6:14)+(reduce?0:bass*9))
+      // Keep within the coloured field of the cavern panel.
+      const inset=n===5&&!hero?84:6
+      const sw=plate.naturalWidth-2*inset,sh=round(sw*9/16)
+      c.drawImage(plate,inset,round((plate.naturalHeight-sh)/2),sw,sh,round(320-w/2)+offset,round(180-w*9/32),w,round(w*9/16))
+    }else backdrop(c,n===4?13:n>4?n-1:n,k,round(scroll),bass,s.mid,s.high)
     if(n===4){this.rect(0,0,640,360,'#16544963');for(let i=0;i<32;i++)this.rect(640-((i*217+k*175)%680),35+(i*61)%290,13+bass*52,1,'#b3ffcb90')}
     c.restore()
     for(let i=0;i<46;i++){
@@ -184,6 +195,7 @@ export class Stage{
       sprite(c,'frog',561,330,t,'idle',true,1.3)
       c.restore();return
     }
+    if(!film){
     c.save()
     c.translate(-round(scroll),0)
     if(!boss){
@@ -200,9 +212,7 @@ export class Stage{
         if(!(this.run.mask&(1<<i))){
           const cy=y-31+round(sin(k*3+i)*4)
           this.glow(x,cy,32+bass*9,this.accent)
-          c.save();c.translate(x,cy);c.rotate(Math.PI*.25)
-          this.rect(-10,-10,20,20,'#170d2a');this.rect(-8,-8,16,16,this.accent);this.rect(-5,-5,10,10,'#f49335');this.rect(-3,-3,6,6,'#fff7b5')
-          c.restore()
+          relic(c,n,x,cy,k,bass,reduce?0:s.mid)
           this.label(pad(i+1),x,cy-21)
         }
         if(this.run.phase==='roam'&&!(this.run.mask===7&&i===2)){
@@ -217,7 +227,8 @@ export class Stage{
         this.rect(gate+cos(r)*33,gy+sin(r)*50,4,6,this.run.phase==='clear'?this.accent:'#ef957e99')
       }
       if(this.run.phase==='clear')this.label('VARCO',gate,gy-65)
-      sprite(c,this.data.ally,1330,a?216+sin(k)*5:304,t,mode==='dialog'?'talk':'idle',true,1.15)
+      if(n===14)speaker(c,1330,190,k,s.mid,1.05)
+      else sprite(c,this.data.ally,1330,a?216+sin(k)*5:304,t,mode==='dialog'?'talk':'idle',true,1.15)
       this.label(this.run.mask===7?'!':'…',1330,a?133:202,17)
     }else{
       this.glow(1410,this.bossY-54,110,'#ff394b')
@@ -242,13 +253,20 @@ export class Stage{
       if(g.x>scroll+605||g.x<scroll+36)this.label((g.x>scroll+605?'▶':'◀')+' '+Math.round(abs(g.x-this.x)/10),scroll+(g.x>scroll+605?591:48),144,13)
     }
     c.restore()
-    if(['intro','dialog','alarm','outro','ending'].includes(mode)){
+    }
+    if(film){
       const p=reduce?1:clamp(elapsed/.55,0,1)
       const id=mode==='outro'&&n===15?'yanuhk':mode==='outro'&&n===13?'pearl':mode==='alarm'?this.data.foe:mode==='intro'?(n===1||n===15?'terra':'capa'):mode==='ending'?'terra':this.data.ally
       this.rect(0,0,640,18,'#100d21');this.rect(0,340,640,20,'#100d21')
       this.glow(456,190,158+bass*24,this.accent)
-      sprite(c,id||'capa',round(455+(1-p)**2*200),234+sin(k*2)*3,t,mode==='alarm'?'attack':'talk',true,mode==='alarm'||id==='pater'?2.45:3.1)
-      if(mode==='dialog')sprite(c,n===15?'terra':'capa',113,229,t,'idle',false,2.42)
+      if(id==='speaker')speaker(c,455,159,k,s.mid,2.4)
+      else sprite(c,id||'capa',round(455+(1-p)**2*200),234+sin(k*2)*3,t,mode==='alarm'?'attack':'talk',true,mode==='alarm'||id==='pater'?2.45:3.1)
+      if(mode==='dialog'&&id!=='capa')sprite(c,n===15?'terra':'capa',113,229,t,'idle',false,2.42)
+      if(mode==='outro'&&n===2)sprite(c,'idea',165,207+sin(k*3)*6,t,'talk',false,2.6)
+      if(mode==='outro'&&n===5)sprite(c,'magmarana',160,230,t,'attack',false,2.8)
+      if(mode==='outro'&&n===9)sprite(c,'blond',130,232,t,'talk',false,2.4)
+      if(mode==='outro'&&n===15)sprite(c,'terra',148,231,t,'talk',false,2.5)
+      if(mode==='ending')for(let j=0;j<5;j++)sprite(c,'pearl',round(191+100*cos(k*.55+j*1.25)),round(166+41*sin(k*.55+j*1.25)),t+j,'idle',false,.7)
       if(mode==='intro'&&n===1||mode==='ending')this.rect(0,0,640,360,'#eda55a24')
       if(!reduce&&elapsed<.5)for(let i=0;i<18;i++)this.rect(0,i*20,clamp((1-elapsed*2)*810-i*9,0,640),20,'#170f25')
     }

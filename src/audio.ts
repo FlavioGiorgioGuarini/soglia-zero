@@ -1,5 +1,5 @@
 // The audio bus analyses both the selected original master and the live game sounds.
-export const privateMode=import.meta.env.MODE==='private'
+
 export const trackNames=Array.from({length:15},(_,i)=>String(i+1).padStart(2,'0'))
 export class Sound{
   ctx?:AudioContext
@@ -42,10 +42,11 @@ export class Sound{
     this.node?.disconnect()
     this.song=undefined
     this.node=undefined
+    this.beat=this.bass=this.mid=this.high=this.rms=this.hit=this.previous=0
     this.cueIndex=0
     this.clock=0
     this.id=n
-    const path=this.urls[n]||(privateMode&&n>0?'./audio/'+trackNames[n-1]+'.m4a':'')
+    const path=this.urls[n]||(n>0?'./audio/'+trackNames[n-1]+'.m4a':'')
     if(path&&this.ctx&&this.analyser){
       const a=this.song=new Audio(path)
       a.loop=true
