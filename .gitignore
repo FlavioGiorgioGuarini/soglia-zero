@@ -22,3 +22,4 @@ src/licensed/
 *.stem.json
 !release/album/0[1-9].m4a
 !release/album/1[0-4].m4a
+!release/menu/fluttuo-orbito.m4a

@@ -28,7 +28,7 @@ export class Gallery{
   private tiles:HTMLButtonElement[]=[]
   private picker!:HTMLSelectElement
   private draw(j:number,m:Emotion,t:number,animated=false){
-    const c=this.tiles[j].querySelector('canvas')!.getContext('2d')!
+    const c=this.tiles[j].querySelector('canvas')!.getContext('2d',{willReadFrequently:true})!
     c.clearRect(0,0,132,116)
     c.imageSmoothingEnabled=false
     const id=ids[this.index]
@@ -36,7 +36,7 @@ export class Gallery{
       m==='laughter'||m==='elation'?1:m==='surprise'||m==='shock' ||m==='dread'?4:m==='defiant'||m==='fury'?9:0
     const jaw=[0,6,5,3,5,4,0,1,3,2,3,3][mouth]
     const a=poseAt(t+.4,0,m,m,'speech',this.index+1,t*1.6%1,0,0,!animated,mouth,jaw)
-    portrait(c,id,66,57,id==='capa'?117:106,a,!animated)
+    portrait(c,id,66,57,id==='capa'?117:106,a,!animated,false,j)
   }
   show(root:HTMLElement,reduced:boolean){
     this.tiles=Array.from(root.querySelectorAll<HTMLButtonElement>('.poseGrid button'))

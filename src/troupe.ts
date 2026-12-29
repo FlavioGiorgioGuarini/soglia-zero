@@ -112,16 +112,19 @@ export function respond(id:string,n:number,a:Acting,phase:number,voice:number,re
   return part
 }
 type Pen=CanvasRenderingContext2D
-export function portrait(c:Pen,id:string,x:number,y:number,width:number,a:Acting,reduce:boolean,flip=false){
+export function portrait(c:Pen,id:string,x:number,y:number,width:number,a:Acting,reduce:boolean,flip=false,slot=-1){
   id=realId(id)
   if(id==='capa'){
     c.save();c.translate(round(x),round(y));c.scale((flip?-1:1)*width/151,width/151)
-    soloist(c,0,0,a,reduce);c.restore()
+    soloist(c,0,0,a,reduce,slot);c.restore()
     return true
   }
   if(!players[id])return false
-  let cell=cells.get(id)
-  if(!cell){cell=raster();cells.set(id,cell)}
+  // WebKit can defer compositing. Keep every tile's source stable until
+  // the next paint, even if all 24 poses are requested within one frame.
+  const key=slot<0?id:'tile'+slot
+  let cell=cells.get(key)
+  if(!cell){cell=raster();cells.set(key,cell)}
   const kit=cell.begin(a,reduce?0:round(sin(a.tick*5.7)))
   if(!facesA(id,kit)&&!facesB(id,kit)&&!facesC(id,kit))return false
   const panel=cell.finish(id,a)

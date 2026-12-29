@@ -41,9 +41,10 @@ function read(){
   return empty()
 }
 let db=read()
-const settings={integer:false,singers:true,dynamic:true,volume:55,muted:false,crt:false,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches}
+const settings={menuMusic:true,integer:false,singers:true,dynamic:true,volume:55,muted:false,crt:false,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches}
 const config=load(key+'.settings')
 if(config&&Number.isFinite(config.volume)&&config.volume>=0&&config.volume<=100){
+  settings.menuMusic=config.menuMusic!==false
   settings.integer=!!config.integer
   settings.singers=config.singers!==false
   settings.dynamic=config.dynamic!==false;settings.volume=config.volume;settings.muted=!!config.muted;settings.crt=!!config.crt;settings.reduced=!!config.reduced
@@ -52,6 +53,7 @@ function mix(){
   size()
   sound.showSingers=settings.singers
   sound.score.amount=settings.dynamic?1:0;sound.volume=settings.volume/100;sound.muted=settings.muted;sound.mix()
+  sound.menu.configure(settings.menuMusic)
   document.body.classList.toggle('crt',settings.crt)
   document.body.classList.toggle('reduced',settings.reduced)
   persist(key+'.settings',settings)
@@ -105,22 +107,24 @@ function home(){
     <canvas id="panorama" aria-hidden="true"></canvas>
     <nav aria-label="Menu principale">${db.last?btn('continue','Riprendi　'+pad(db.last),'primary'):''}${btn('new',db.last?'Nuova partita':'Inizia il viaggio',db.last?'':'primary')}
     ${btn('levels','Capitoli　01–14')}${btn('cast','Volti del fumetto')}${btn('settings','Opzioni e audio')}${btn('credits','Crediti')}${btn('full','Schermo intero')}</nav>
+    <button id="menuMusic" type="button" data-act="menuMusic" aria-label="Musica del menu · Fluttuo, orbito strumentale" aria-pressed="false"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i><span>Attiva musica</span></button>
     <button class="viewCover" data-act="cover" aria-label="Nascondi o mostra i comandi" title="Copertina senza comandi">⛶</button>
   </section>`)
+  sound.menu.enter()
 }
 function levels(){
   panel('levels','Scegli il capitolo',`<div class="levels">${comic.map((p,i)=>btn('level'+(i+1),`<b>${pad(i+1)}</b><span>${p.title}<small>${p.song}</small></span>${db.complete&(1<<i)?'✓':db.runs[i].mask?'◐':''}`)).join('')}</div>`,'menu')
 }
 function credits(){
-  panel('credits','Titoli di coda',`<p>Orbit Orbit · v3.7.0<br>Un gioco di Flavio Giorgio Guarini<br>Realizzazione assistita da Codex</p>
+  panel('credits','Titoli di coda',`<p>Orbit Orbit · v3.7.1<br>Un gioco di Flavio Giorgio Guarini<br>Realizzazione assistita da Codex</p>
   <p>Adattamento indipendente da <i>Orbit Orbit</i> di Caparezza, edito da Sergio Bonelli Editore. Il percorso del disco e del manoscritto è ispirato ad <i>Attraverso l’odio</i> di Othelloman.</p>
   <p>Soggetto e sceneggiatura del fumetto di Caparezza. Disegni di Laura Camelli, Sergio Gerasi, Nicola Mari, Renato Riccio, Stefano Tamiazzo, Riccardo Torti e Yi Yang. Copertina e design di Matteo De Longis. Copertine interne di Marco Nizzoli.</p>
   <p>Dialoghi riscritti, grafica pixel originale e suoni Web Audio. Copertina adattata in pixel art e fondali aggiuntivi creati con Higgsfield. Musiche originali incluse. Orbit Orbit di Caparezza. Proposta non ufficiale.</p>${btn('menu','Menu principale','primary')}${btn('levels','Capitoli')}`)
 }
 function options(){
-  const box=(k:'integer'|'singers'|'muted'|'crt'|'reduced'|'dynamic',label:string)=>`<label>${label}<input type="checkbox" name="${k}" ${settings[k]?'checked':''}></label>`
+  const box=(k:'menuMusic'|'integer'|'singers'|'muted'|'crt'|'reduced'|'dynamic',label:string)=>`<label>${label}<input type="checkbox" name="${k}" ${settings[k]?'checked':''}></label>`
   panel('settings','Opzioni e audio',`<label>Volume <input type="range" min="0" max="100" value="${settings.volume}" name="volume"></label>
-   ${box('muted','Silenzioso')}${box('dynamic','Mix dinamico voce e base')}${box('singers','Volti e versi a tempo')}${box('integer','Scala intera dei pixel')}${box('crt','Scansione CRT')}${box('reduced','Movimento ridotto')}
+   ${box('muted','Silenzioso')}${box('menuMusic','Musica del menu')}${box('dynamic','Mix dinamico voce e base')}${box('singers','Volti e versi a tempo')}${box('integer','Scala intera dei pixel')}${box('crt','Scansione CRT')}${box('reduced','Movimento ridotto')}
    ${btn('test','Prova effetti')}
    <label>Sostituisci più brani <input type="file" id="album" accept="audio/*" multiple></label>
    <small>Musiche già incluse. Per sostituirle usa i titoli dei brani o i file da 01 a 14. I file restano sul tuo dispositivo.</small>
@@ -132,6 +136,7 @@ function options(){
 }
 let skipUntil=0
 function begin(i:number,replay=false){
+  sound.menu.leave(true)
   skipUntil=0
   n=i
   if(replay||run().phase==='done')db.runs[n-1]=fresh()
@@ -273,6 +278,12 @@ function archive(){
   panel('archive','Taccuino',clues[n-1].map((c,i)=>`<p>${pad(i+1)} · ${run().mask&(1<<i)?c:'Da scoprire'}</p>`).join('')+btn('albumArt','Vignette　'+count(run().pages||0)+'/8')+btn('disc','Disco e manoscritto　'+count(db.records)+'/14')+btn('play','Torna al gioco','primary'))
 }
 function action(a:string){
+  if(a==='menuMusic'){
+    if(settings.muted||!settings.volume){prior=mode;options();return}
+    settings.menuMusic=sound.menu.toggle()
+    mix()
+    return
+  }
   sound.unlock();if(!sound.song)sound.fx('tap')
   switch(a){
     case 'cover':ui.querySelector('.home')?.classList.toggle('clean');return
@@ -326,13 +337,14 @@ function action(a:string){
 }
 ui.addEventListener('click',e=>{
   const a=(e.target as Element).closest<HTMLElement>('[data-act]')?.dataset.act
+  if(a!=='menuMusic')sound.menu.gesture()
   if(a)action(a)
   else if((e.target as Element).closest('.bubble'))typeAll()
 })
 ui.addEventListener('input',e=>{
   const f=e.target as HTMLInputElement
   if(f.name==='volume')settings.volume=+f.value
-  else if(f.name==='integer'||f.name==='singers'||f.name==='dynamic'||f.name==='muted'||f.name==='reduced'||f.name==='crt')settings[f.name]=f.checked
+  else if(f.name==='menuMusic'||f.name==='integer'||f.name==='singers'||f.name==='dynamic'||f.name==='muted'||f.name==='reduced'||f.name==='crt')settings[f.name]=f.checked
   else return
   mix()
 })
@@ -368,6 +380,7 @@ function press(k:string){
 }
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return
+  if((e.target as HTMLElement)?.id!=='menuMusic')sound.menu.gesture()
   if(e.code==='Escape'){
     if(mode==='play')pause()
     else if(mode==='pause')action('resume')
@@ -399,7 +412,7 @@ ui.addEventListener('pointerdown',e=>{
 function lift(e:PointerEvent){stage.keys.delete(touches.get(e.pointerId)||'');touches.delete(e.pointerId)}
 addEventListener('pointerup',lift);addEventListener('pointercancel',lift)
 addEventListener('blur',()=>{stage.keys.clear();if(mode==='play')pause()})
-document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();sound.pause()}else if(mode!=='pause')sound.resume()})
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();sound.pause()}else if(mode!=='pause')sound.resume();sound.menu.sync()})
 function size(){
   const available=Math.min(innerWidth/640,innerHeight/360)
   const scale=settings.integer&&available>=1?Math.floor(available):available
@@ -462,7 +475,10 @@ function frame(ms:number){
       }
       if(mode==='cast')gallery.frame(age,settings.reduced)
       else if(mode==='book')paintStory((el('bookFrame') as HTMLCanvasElement).getContext('2d')!,chapters[n-1][leaf],age,settings.reduced,sound.beat,sound.score.voice,sound.high,age%4>3)
-      else if(mode==='menu')titleFrame(el('panorama') as HTMLCanvasElement,stage.art.cover,time,settings.reduced)
+      else if(mode==='menu'){
+        titleFrame(el('panorama') as HTMLCanvasElement,stage.art.cover,time,settings.reduced)
+        if(!settings.reduced)sound.menu.frame(time)
+      }
       else if(age<.2||['play','intro','dialog','outro','ending','alarm','settings'].includes(mode))stage.paint(time,onAir?'broadcast':mode,age,settings.reduced,text)
     }
   }

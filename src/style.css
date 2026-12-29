@@ -163,3 +163,14 @@ label input[type=checkbox]{width:22px;height:22px}
 .controls .pad .fire{color:#fff8df;background:#173153e8;border-color:var(--accent)}
 .controls .pad .fire:active{color:#08172a;background:var(--accent)}
 @media(max-aspect-ratio:4/5) and (min-aspect-ratio:736/1000){.home nav{width:32vw}}
+
+#menuMusic{position:absolute;bottom:3%;right:calc(2% + 52px);height:38px;display:inline-flex;align-items:center;gap:10px;padding:0 12px;color:#effbff;background:#06122de8;border:1px solid #93d4e5a6;font:700 clamp(11px,1vw,15px)/1 'Arial Narrow','Avenir Next Condensed',monospace;text-transform:uppercase;letter-spacing:.035em}
+#menuMusic i{display:flex;align-items:center;height:16px;gap:2px}
+#menuMusic b{width:3px;height:4px;background:#a6e9fa}
+#menuMusic b:nth-child(2){height:10px}
+#menuMusic b:nth-child(3){height:14px;background:#ff7046}
+#menuMusic b:nth-child(4){height:8px}
+.home.clean #menuMusic{display:none}
+@media(max-aspect-ratio:736/1000){
+ #menuMusic{right:max(4%,calc(50% - 255px));bottom:max(2.5%,env(safe-area-inset-bottom));height:clamp(35px,5.6dvh,54px);width:min(calc(46% - 2.5px),252.5px);border-left:3px solid #ff7046;padding:0 8px;gap:8px;font-size:clamp(10px,2.7vw,15px)}
+}

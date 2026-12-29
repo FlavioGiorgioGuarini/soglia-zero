@@ -1,3 +1,4 @@
+import {MenuMusic} from './menuMusic'
 import {Score} from './score'
 // The audio bus analyses both the selected original master and the live game sounds.
 
@@ -5,6 +6,7 @@ export const trackNames=Array.from({length:14},(_,i)=>String(i+1).padStart(2,'0'
 export class Sound{
   showSingers=true
   score=new Score()
+  menu=new MenuMusic(this)
   ctx?:AudioContext
   master?:GainNode
   analyser?:AnalyserNode
@@ -29,7 +31,7 @@ export class Sound{
         this.analyser.connect(this.master).connect(c.destination)
         this.mix()
       }
-      if(this.ctx.state==='suspended')void this.ctx.resume().catch(()=>{})
+      if(this.ctx.state!=='running'&&this.ctx.state!=='closed')void this.ctx.resume().catch(()=>{})
     }catch{}
   }
   mix(){if(this.song&&!this.master)this.song.volume=this.muted?0:this.volume;if(this.master)this.master.gain.setTargetAtTime(this.muted?0:this.volume, this.ctx!.currentTime,.01)}
@@ -41,6 +43,7 @@ export class Sound{
   pause(){this.song?.pause();if(this.ctx)void this.ctx.suspend().catch(()=>{})}
   resume(){this.unlock();if(this.song&&!this.song.ended)void this.song.play().catch(()=>{})}
   track(n:number,offset=0){
+    if(n>0)this.menu.leave(false)
     const previous=this.song
     this.node?.disconnect()
     this.score.dispose()

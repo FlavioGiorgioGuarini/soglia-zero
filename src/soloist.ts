@@ -11,8 +11,10 @@ function layer(){
   return c
 }
 const locks=new Map<number,[HTMLCanvasElement,HTMLCanvasElement]>()
-const cel=layer()
-function portrait(act:Acting,wind:number){
+const mainCel=layer()
+const previews:HTMLCanvasElement[]=[]
+function portrait(act:Acting,wind:number,slot:number){
+  const cel=slot<0?mainCel:(previews[slot]??=layer())
   const {jaw}=act
   const dst=cel.getContext('2d')!
   let c=dst
@@ -204,9 +206,9 @@ function portrait(act:Acting,wind:number){
   cel.dataset.at=String(act.t)
   return cel
 }
-export function soloist(c:Pen,x:number,y:number,act:Acting,reduced:boolean){
+export function soloist(c:Pen,x:number,y:number,act:Acting,reduced:boolean,slot=-1){
   const wind=reduced?1:floor(act.tick*5)%3
-  const cel=portrait(act,wind)
+  const cel=portrait(act,wind,slot)
   const w=reduced?151:151+round(4*act.pulse+2*act.accent+2*sin(act.tick*2))
   c.save()
   c.translate(round(x),round(y+act.bob))

@@ -18,7 +18,7 @@ function pigment(color:string){
 export function raster(){
   const cell=document.createElement('canvas')
   cell.width=cell.height=96
-  const ctx=cell.getContext('2d')!
+  const ctx=cell.getContext('2d',{willReadFrequently:true})!
   const image=ctx.createImageData(96,96)
   const pixels=new Uint32Array(image.data.buffer)
   const span=(x:number,y:number,w:number,c:number)=>{

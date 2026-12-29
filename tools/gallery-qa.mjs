@@ -20,7 +20,7 @@ try{
   assert.equal(await p.locator('#actorChoice option').count(),ids.length)
   for(const id of ids){
     await p.locator('#actorChoice').selectOption(id)
-    const result=await p.evaluate(()=>{
+    const readTiles=()=>p.evaluate(()=>{
       const cards=[...document.querySelectorAll('.poseGrid button')]
       const poses=cards.map(btn=>{
         const cv=btn.querySelector('canvas'),ctx=cv.getContext('2d')
@@ -34,6 +34,7 @@ try{
       })
       return {actor:document.getElementById('actorChoice').value,poses}
     })
+    const result=await readTiles()
     assert.equal(result.actor,id)
     assert.equal(new Set(result.poses.map(x=>x.name)).size,24)
     assert.equal(new Set(result.poses.map(x=>x.hash)).size,24,id+' duplicate poses')
@@ -46,6 +47,12 @@ try{
     await p.waitForTimeout(162)
     assert.notEqual((await fingerprint())===before,true,id+' stationary preview')
     await click('pose8')
+    // On WebKit a reused source canvas could replace other poses after
+    // compositing. Repaint all tiles and compare each to the initial frame.
+    await p.locator('#actorChoice').selectOption(ids[(ids.indexOf(id)+1)%ids.length])
+    await p.locator('#actorChoice').selectOption(id)
+    await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))
+    assert.deepEqual(await readTiles(),result,id+' changed poses on return')
     result.animated=true
     data.actors.push(result)
   }

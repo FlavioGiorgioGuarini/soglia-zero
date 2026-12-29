@@ -30,6 +30,10 @@ for(const [i,t] of tracks.entries()){
   assert(data.beats.length>50&&data.sections.length>1)
   assert(data.cues.every(c=>c.start>=0&&c.end<=t.duration&&c.start<c.end))
 }
+assert.deepEqual(readdirSync('release/menu').filter(f=>!f.startsWith('.')),['fluttuo-orbito.m4a'])
+const menuAudio=readFileSync('release/menu/fluttuo-orbito.m4a')
+assert.equal(createHash('sha256').update(menuAudio).digest('hex'),'0f97dbfa9b1400bc9eabdd78235eb19e6685eb218cecffa750eac3ebde3bff71')
+console.log('PASS separate instrumental for the menu')
 console.log('PASS 14 verified sound files · 14 matching timelines')
 import {storyA} from '../src/storyA.ts'
 import {storyB} from '../src/storyB.ts'
