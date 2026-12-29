@@ -16,7 +16,11 @@ Usa Esc per la pausa, I per gli indizi. Il salvataggio locale conserva gli ogget
 
 ## Volti e versi a tempo
 
-Caparezza canta sullo sfondo di tutti i livelli. A turno risponde un personaggio del fumetto. I ruoli sono una scelta di regia. Per ciascun capitolo una sequenza di indicazioni lega espressioni e gesti al senso delle frasi. Nel rap i movimenti sono più scattanti, nel canto le pose si allungano. Il labiale di Caparezza usa la voce isolata, campionata ogni 20 ms, e l’allineamento acustico della trascrizione. Le 12 forme della bocca includono la chiusura sulle consonanti M, B e P. Con Movimento ridotto restano il labiale e i cambi d’espressione. Il punto rosso segue la parola stimata nella nuvoletta. Le frasi disponibili sono estratti trascritti dalle registrazioni fornite. Nei passaggi strumentali o privi di una trascrizione affidabile compaiono note animate. Le parole e i loro tempi possono contenere imprecisioni. Se carichi audio locale, le parole dell’album vengono disattivate. Puoi nascondere i volti e i versi da Opzioni e audio → Volti e versi a tempo.
+Nel menu principale apri **Volti del fumetto**. Scegli un personaggio con le frecce o dall’elenco e tocca un’espressione per vederla animata. Tocca di nuovo per fermarla. La galleria raccoglie 34 ritratti, incluse diverse età e trasformazioni dei protagonisti. Ogni ritratto ha 24 espressioni distinte e 12 forme della bocca.
+
+Caparezza canta sullo sfondo dei 14 capitoli. In 52 passaggi entrano tre compagni. Nel primo capitolo, a 3:11, si vedono il responsabile del backstage, Edo e un musicista della band. I ruoli e i punti di ingresso sono scelte di regia ispirate al fumetto e alle frasi dei brani. I tre coristi cantano all’unisono con la voce isolata dal mix. Il gioco legge il labiale ogni 20 ms e assegna a ciascun personaggio sguardi, gesti e reazioni proprie. Nei dialoghi senza voce registrata il movimento delle labbra segue la comparsa del testo.
+
+Con Movimento ridotto restano il labiale e i cambi d’espressione. Il punto rosso segue la parola stimata nella nuvoletta. Le frasi disponibili sono estratti trascritti dalle registrazioni fornite. Nei passaggi strumentali o privi di una trascrizione affidabile compaiono note animate. Le parole e i loro tempi possono contenere imprecisioni. Se carichi audio locale, le parole dell’album vengono disattivate. Puoi nascondere i volti e i versi da Opzioni e audio → Volti e versi a tempo.
 
 ## Audio e diritti
 
@@ -37,3 +41,11 @@ Il comando `node tools/story-qa.mjs chromium http://127.0.0.1:4173/ .local/story
 Per il percorso assistito con ascolto abbreviato usa `node tools/run2d.mjs webkit http://127.0.0.1:4173/ .local/results` dopo npm run preview. È supportato anche chromium. La variabile BROWSER_PATH può indicare un eseguibile Playwright già disponibile.
 
 Flavio Giorgio Guarini · Sviluppo assistito da Codex.
+
+Per provare i cori e la galleria avvia la preview sulla porta 4173 ed esegui le prove Playwright. I controlli delle espressioni a bocca chiusa tengono fermi anche i capelli e la testa.
+
+```sh
+node tools/choir-qa.mjs chromium http://127.0.0.1:4173/ .local/choir
+node tools/gallery-qa.mjs chromium http://127.0.0.1:4173/ .local/gallery
+node tools/pose-qa.mjs chromium http://127.0.0.1:4173/ .local/pose
+```

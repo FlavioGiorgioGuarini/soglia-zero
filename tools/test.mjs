@@ -99,3 +99,23 @@ for(const [i,t] of tracks.entries()){
   frames+=samples.length
 }
 console.log('PASS 14 performances · '+directions+' directions · '+frames+' frames · 12 mouth shapes per track')
+import {choir,players,realId,lineups} from '../src/ensemble.ts'
+import {panelMood} from '../src/panelActing.ts'
+assert.equal(new Set(Object.values(cues).flat().map(x=>x[1])).size,24)
+assert.equal(panelMood.length,14)
+assert(panelMood.every(row=>row.length===8))
+for(const id of Object.values(cameos).flat())assert(players[realId(id)],id)
+assert.deepEqual(lineups(1,191).slice(2),['manager','edo','band'])
+for(const [i,t] of tracks.entries()){
+  let last=0
+  for(const [a,b,...trio] of choir[i+1]){
+    assert(a>=last&&b>a&&b<=t.duration,t.song)
+    assert.equal(new Set(trio).size,3)
+    assert(trio.every(id=>players[id]&&!['capa','ozmoroth','pater','blond','enemy','adept'].includes(id)))
+    assert.equal(lineups(i+1,a)?.[0],a)
+    assert.notEqual(lineups(i+1,b)?.[0],a)
+    last=b
+  }
+  assert(last>0)
+}
+console.log('PASS '+Object.values(choir).flat().length+' choir windows · '+Object.keys(players).length+' portraits · 24 expressions · 112 comic directions')

@@ -1,3 +1,7 @@
+import {panelMood} from './panelActing'
+import {comicAct,portrait,respond} from './troupe'
+import {performanceAt} from './acting'
+import {players,realId} from './ensemble'
 import {cameos} from './cameos'
 import {storyA} from './storyA'
 import {storyB} from './storyB'
@@ -213,7 +217,7 @@ function detail(c:C,key:Motif,t:number,b:number,h:number,v:number){
   }
 }
 
-export function paintStory(c:C,p:Panel,t:number,reduced=false,beat=0,voice=0,high=0,act=false){
+export function paintStory(c:C,p:Panel,t:number,reduced=false,beat=0,voice=0,high=0,act=false,track=0,phase=0){
   const [page,actor,key]=p,[dark,tone,lit]=colors[key]
   const k=reduced?.42:t,b=reduced?0:beat
   c.save();c.imageSmoothingEnabled=false
@@ -235,14 +239,24 @@ export function paintStory(c:C,p:Panel,t:number,reduced=false,beat=0,voice=0,hig
   const flip=extra.length>1?false:page%4===1
   const x=round((extra.length>1?80:extra.length?(flip?114:46):(flip?89:71))+4*sin(k*.94))
   const motion=reduced?0:k
+  // Panel close-ups alternate with the full-body action poses. Printed
+  // dialogue is articulated locally when no album transport is active.
+  const number=1+Math.floor((page-7)/16)
+  const intent=panelMood[number-1][Math.floor((page-7)%16/2)]
+  const head=(id:string,u:number,w:number)=>{
+    if(!players[realId(id)]||act||(!reduced&&(track?k+page*.57:k)%5>3.32))return false
+    const a=track?respond(id,track,performanceAt(track,t,phase,voice,b,reduced),phase,voice,reduced)
+      :comicAct(id,number,t,p[3],'dialog',reduced,21,intent,id!==actor)
+    return portrait(c,id,u,42,w,a,reduced,realId(id)==='capa'?u>80:u<80)
+  }
   for(const [j,id] of extra.entries()){
     const x2=extra.length>1?(j?127:33):flip?42:118
-    sprite(c,id,x2+round(sin(motion*1.6)*2),77,motion+j*.2,act?'attack':'talk',x2>80,1.04,reduced?0:voice>.08?voice:-1)
+    if(!head(id,x2,74))sprite(c,id,x2+round(sin(motion*1.6)*2),77,motion+j*.2,act?'attack':'talk',x2>80,1.04,reduced?0:voice>.08?voice:-1)
   }
   const drift=round(2*sin(k*2)-b*3)
   const pose=reduced?'idle':act?'attack':actor==='ship'?'idle':'talk'
   if(actor==='speaker')speaker(c,x,40,k,reduced?0:voice,1.3)
-  else sprite(c,actor,x,(actor==='ship'?57:actor==='pearl'||actor==='enemy'?61:79)+drift,k,pose,flip,
+  else if(!head(actor,x,extra.length?75:83))sprite(c,actor,x,(actor==='ship'?57:actor==='pearl'||actor==='enemy'?61:79)+drift,k,pose,flip,
     ['darktar','pater','ozmoroth','ship','soldier','captain'].includes(actor)?1.05:actor==='pearl'||actor==='enemy'?1.7:actor==='idea'?1.1:1.19,reduced?0:voice>.02?voice:-1)
   c.fillStyle=lit
   for(let j=0;j<4;j++){

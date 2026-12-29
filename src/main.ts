@@ -1,3 +1,4 @@
+import {Gallery,galleryMarkup} from './gallery'
 import {titleFrame} from './title'
 import './style.css'
 import './story.css'
@@ -60,6 +61,7 @@ let mode='',age=0,time=0,n=1,acc=0,stamp=0,prior='menu',lastMode='play'
 let release:(()=>void)|undefined
 let text='',typed=0,toastTimer=0
 let padState:boolean[]=[]
+const gallery=new Gallery()
 const page=()=>comic[n-1]
 const run=()=>db.runs[n-1]
 const count=(v:number)=>v.toString(2).split('1').length-1
@@ -102,7 +104,7 @@ function home(){
     <img class="cover" src="${stage.art.cover.src}" alt="Caparezza · Orbit Orbit" draggable="false">
     <canvas id="panorama" aria-hidden="true"></canvas>
     <nav aria-label="Menu principale">${db.last?btn('continue','Riprendi　'+pad(db.last),'primary'):''}${btn('new',db.last?'Nuova partita':'Inizia il viaggio',db.last?'':'primary')}
-    ${btn('levels','Capitoli　01–14')}${btn('settings','Opzioni e audio')}${btn('credits','Crediti')}${btn('full','Schermo intero')}</nav>
+    ${btn('levels','Capitoli　01–14')}${btn('cast','Volti del fumetto')}${btn('settings','Opzioni e audio')}${btn('credits','Crediti')}${btn('full','Schermo intero')}</nav>
     <button class="viewCover" data-act="cover" aria-label="Nascondi o mostra i comandi" title="Copertina senza comandi">⛶</button>
   </section>`)
 }
@@ -110,7 +112,7 @@ function levels(){
   panel('levels','Scegli il capitolo',`<div class="levels">${comic.map((p,i)=>btn('level'+(i+1),`<b>${pad(i+1)}</b><span>${p.title}<small>${p.song}</small></span>${db.complete&(1<<i)?'✓':db.runs[i].mask?'◐':''}`)).join('')}</div>`,'menu')
 }
 function credits(){
-  panel('credits','Titoli di coda',`<p>Orbit Orbit · v3.6.0<br>Un gioco di Flavio Giorgio Guarini<br>Realizzazione assistita da Codex</p>
+  panel('credits','Titoli di coda',`<p>Orbit Orbit · v3.7.0<br>Un gioco di Flavio Giorgio Guarini<br>Realizzazione assistita da Codex</p>
   <p>Adattamento indipendente da <i>Orbit Orbit</i> di Caparezza, edito da Sergio Bonelli Editore. Il percorso del disco e del manoscritto è ispirato ad <i>Attraverso l’odio</i> di Othelloman.</p>
   <p>Soggetto e sceneggiatura del fumetto di Caparezza. Disegni di Laura Camelli, Sergio Gerasi, Nicola Mari, Renato Riccio, Stefano Tamiazzo, Riccardo Torti e Yi Yang. Copertina e design di Matteo De Longis. Copertine interne di Marco Nizzoli.</p>
   <p>Dialoghi riscritti, grafica pixel originale e suoni Web Audio. Copertina adattata in pixel art e fondali aggiuntivi creati con Higgsfield. Musiche originali incluse. Orbit Orbit di Caparezza. Proposta non ufficiale.</p>${btn('menu','Menu principale','primary')}${btn('levels','Capitoli')}`)
@@ -218,7 +220,7 @@ function paintCard(){
   if(frame!==lastPaint){
     lastPaint=frame
     const c=box.querySelector('canvas')!.getContext('2d')!
-    paintStory(c,shot,sound.clock,settings.reduced,sound.beat,sound.score.voice,sound.high,sequence.active)
+    paintStory(c,shot,sound.clock,settings.reduced,sound.beat,sound.score.voice,sound.high,sequence.active,sound.urls[n]||!sound.showSingers?0:n,sound.score.phase)
   }
 }
 function event(what:string){
@@ -298,6 +300,9 @@ function action(a:string){
       else sound.resume()
       return
     case 'next':if(n===14)film('ending');else begin(n+1);return
+    case 'cast':change('cast',galleryMarkup);gallery.show(ui,settings.reduced);return
+    case 'actorLeft':gallery.step(-1);return
+    case 'actorRight':gallery.step(1);return
     case 'credits':credits();return
     case 'test':sound.fx('warp');return
     case 'archive':archive();return
@@ -316,6 +321,7 @@ function action(a:string){
       return
     }
   }
+  if(mode==='cast'&&a.startsWith('pose'))gallery.pick(Number(a.slice(4)),age,settings.reduced)
   if(a.startsWith('level'))begin(Number(a.slice(5)),true)
 }
 ui.addEventListener('click',e=>{
@@ -370,6 +376,9 @@ addEventListener('keydown',e=>{
     else if(['archive','puzzle','disc'].includes(mode))action('play')
     else home()
     return
+  }
+  if(mode==='cast'&&!(e.target instanceof HTMLSelectElement)&&['ArrowLeft','ArrowRight'].includes(e.code)){
+    e.preventDefault();gallery.step(e.code==='ArrowRight'?1:-1);return
   }
   if(mode==='play'){
     if(e.code==='KeyE'&&run().phase!=='boss'){action('auto');return}
@@ -451,9 +460,10 @@ function frame(ms:number){
         const x=Math.floor(age*42)
         if(x>typed){typed=x;el('type').textContent=text.slice(0,x)}
       }
-      if(mode==='book')paintStory((el('bookFrame') as HTMLCanvasElement).getContext('2d')!,chapters[n-1][leaf],age,settings.reduced,sound.beat,sound.score.voice,sound.high,age%4>3)
+      if(mode==='cast')gallery.frame(age,settings.reduced)
+      else if(mode==='book')paintStory((el('bookFrame') as HTMLCanvasElement).getContext('2d')!,chapters[n-1][leaf],age,settings.reduced,sound.beat,sound.score.voice,sound.high,age%4>3)
       else if(mode==='menu')titleFrame(el('panorama') as HTMLCanvasElement,stage.art.cover,time,settings.reduced)
-      else if(age<.2||['play','intro','dialog','outro','ending','alarm','settings'].includes(mode))stage.paint(time,onAir?'broadcast':mode,age,settings.reduced)
+      else if(age<.2||['play','intro','dialog','outro','ending','alarm','settings'].includes(mode))stage.paint(time,onAir?'broadcast':mode,age,settings.reduced,text)
     }
   }
   requestAnimationFrame(frame)

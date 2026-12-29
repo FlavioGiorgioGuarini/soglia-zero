@@ -1,0 +1,18 @@
+.atlas{position:absolute;inset:0;background:#090d21;color:#f4f1de;display:flex;flex-direction:column;align-items:stretch;overflow:auto;padding:0 max(3vw,calc((100vw - 1200px)/2));font-weight:bold;font-family:'Courier New',monospace}
+.atlas header,.atlas footer{display:flex;gap:10px;justify-content:space-between;align-items:center}
+.atlas header{padding:14px 0 12px;position:sticky;top:0;background:#090d21;z-index:1}
+.atlas h2{color:#fae3aa;font:900 clamp(14px,1.8vw,22px)/1.2 monospace;margin:2px 0 0}
+.atlas small,.atlas footer{color:#95eafa;letter-spacing:1px;font-size:12px}
+.atlas .picker{display:flex;gap:4px;justify-content:center;align-items:stretch;max-width:57%}
+.picker select,.atlas header button{border:1px solid #6d8ca6;background:#142039;min-height:38px;padding:4px 11px;font-weight:800;font-size:14px}
+.picker select{min-width:0;color:#ffe08b;text-align:center}
+.atlas .poseGrid{flex:1;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(4,minmax(108px,1fr));gap:7px}
+.poseGrid button{min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1px 0 5px;text-align:center;background:radial-gradient(#303455,#171d35 77%);border:1px solid #242c48}
+.poseGrid button:before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 23% 60%,#78859d 0.6px,transparent 1px) 5px 5px/31px 27px,radial-gradient(circle at 40% 15%,#b4ceff 0.6px,transparent 1px) 0 0/47px 31px;opacity:.5}
+.poseGrid button[aria-pressed=true]{border-color:#ffdc82;background:radial-gradient(#335e6f,#182e4a 90%)}
+.poseGrid canvas{z-index:0;display:block;width:100%;height:clamp(86px,calc(25dvh - 65px),200px);object-fit:contain;image-rendering:pixelated}
+.poseGrid span{font-size:clamp(11px,1vw,15px);color:#ffdc82}
+.atlas footer{padding:9px 0 12px;font-size:clamp(10px,1vw,13px)}
+@media(max-width:850px){.atlas .poseGrid{grid-template-columns:repeat(4,1fr);grid-template-rows:auto}.atlas .picker{max-width:57%}.atlas header button,.picker select{font-size:12px;padding:4px 7px}.atlas .poseGrid canvas{height:105px}}
+@media(max-width:580px){.atlas header{flex-wrap:wrap;gap:5px;padding:7px 0}.atlas .picker{order:3;max-width:100%;width:100%}.picker select{flex:1}.atlas .poseGrid{grid-template-columns:repeat(3,1fr);gap:4px}.poseGrid span{font-size:clamp(9px,2.4vw,12px)}.atlas footer{letter-spacing:0}.atlas footer span+span{text-align:right}}
+@media(max-height:500px) and (orientation:landscape){.atlas header{padding:4px 0}.atlas .poseGrid{grid-template-columns:repeat(6,1fr)}.atlas .poseGrid canvas{height:86px}.poseGrid span{font-size:10px}}

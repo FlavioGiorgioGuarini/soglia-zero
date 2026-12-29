@@ -95,7 +95,7 @@ function portrait(act:Acting,wind:number){
     const l=round(act.lift+act.asym*s*.86)
     const h=max(2,min(6,round(act.eye+act.asym*s*.25)))
     const y=52
-    if(mood==='rage'){
+    if(mood==='rage'||mood==='fury'){
       area(shadow,x-s*w,y-3,x+s*w,y-9,x+s*(w+1),y-1,x,y+1)
     }
     disc(x,y,w+1,h+1,cheek)
@@ -104,7 +104,7 @@ function portrait(act:Acting,wind:number){
       area(black,x-w,y,x-2,y+curve,x+2,y+curve,x+w,y,x+w,y+2,x+2,y+curve+2,x-2,y+curve+2,x-w,y+2)
       box(x-3,y+curve+3,6,1,skin)
     }else{
-      const pupil=mood==='shock'||mood==='dread'?2:4
+      const pupil=mood==='shock'||mood==='dread'||mood==='alarm'||mood==='surprise'?2:4
       const px=round(x+act.gazeX+act.shift-pupil/2)
       const py=y+round(act.gazeY*.8)
       disc(x,y,w,h,black)
@@ -121,23 +121,23 @@ function portrait(act:Acting,wind:number){
     const slope=round(act.slope)
     const low=y-h-2
     const inner=min(low+(mood==='rage'?2:0),44-l-slope),outer=min(low,43-l+slope)
-    const mid=round((inner+outer)/2)-(mood==='rage'||mood==='defiant'?0:2)
+    const mid=round((inner+outer)/2)-(mood==='rage'||mood==='fury'||mood==='defiant'?0:2)
     area(black,x-s*w,inner+2,x-s*(w+1),inner-1,x-s*2,mid-1,x+s*(w-1),outer-1,x+s*(w+2),outer+2,x+s*(w-1),outer+2,x-s*2,mid+3)
-    if(mood==='rage'||mood==='defiant'){
+    if(mood==='rage'||mood==='fury'||mood==='defiant'){
       box(x-s*3,inner-2,3,1,shadow)
       box(x+s*w,y-1,3,1,cheek)
     }
-    if(mood==='joy'||mood==='smirk'||mood==='tender'){
+    if(mood==='joy'||mood==='smirk'||mood==='tender'||mood==='laughter'||mood==='compassion'){
       box(x-3,58,6,2,'#ee765b')
       for(let j=0;j<3;j++)box(x-3+3*j,59,1,2,'#ffd182')
     }
-    if(mood==='grief'&&s<0)box(x-3,55,3,1,'#d7f5ff')
+    if((mood==='grief'||mood==='melancholy')&&s<0)box(x-3,55,3,1,'#d7f5ff')
   }
-  if(mood==='rage'){
+  if(mood==='rage'||mood==='fury'){
     area(shadow,63,42,66,45,65,48,64,45)
     area(shadow,72,41,70,46,71,48,72,44)
   }
-  if(mood==='dread'){
+  if(mood==='dread'||mood==='alarm'){
     const z=round(2*sin(act.tick*2))
     disc(45,53+z,2,3,shadow);disc(45,52+z,1,3,'#bdeaf3')
     box(45,50+z,1,2,'#fff')
@@ -196,6 +196,7 @@ function portrait(act:Acting,wind:number){
     if(jaw>=4)box(cx-4,cy+2+h,8,1,skin)
   }
   c.drawImage(fringe,0,0)
+  cel.dataset.singer='capa'
   cel.dataset.acting=mood
   cel.dataset.diction=act.mode
   cel.dataset.mouth=String(mouth)

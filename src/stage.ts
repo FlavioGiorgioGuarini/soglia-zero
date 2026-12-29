@@ -1,3 +1,5 @@
+import {portrait,comicAct,respond} from './troupe'
+import {performanceAt} from './acting'
 import {chorus} from './chorus'
 import {Concert} from './concert'
 import {horizon} from './horizon'
@@ -174,7 +176,7 @@ export class Stage{
     const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color+'96');g.addColorStop(1,color+'00')
     c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)
   }
-  paint(t:number,mode:string,elapsed:number,reduce:boolean){
+  paint(t:number,mode:string,elapsed:number,reduce:boolean,line=''){
     const c=this.c,s=this.sound,n=this.n,a=this.air,hero=mode==='menu'||mode==='levels'
     if(s.song&&mode==='play')t=s.clock+(reduce?0:s.beat*.078+s.mid*.12)
     const sc=s.score,voice=sc.data?sc.voice:s.mid
@@ -214,7 +216,7 @@ export class Stage{
       this.rect(0,312,640,48,'#060c1c')
       this.glow(x,178,132+voice*60,this.accent)
       if(sc.cut.actor==='speaker')speaker(c,x,164,k,voice,2.4)
-      else if(sc.cut.actor!=='capa'||!s.showSingers||s.song?.error)sprite(c,sc.cut.actor,x,sc.cut.actor==='ship'?203:260,k,'talk',!view,sc.cut.actor==='ship'?2.65:view?3.7:2.9,voice)
+      else if((sc.cut.actor!=='capa'&&sc.cut.actor!=='captain')||!s.showSingers||s.song?.error)sprite(c,sc.cut.actor,x,sc.cut.actor==='ship'?203:260,k,'talk',!view,sc.cut.actor==='ship'?2.65:view?3.7:2.9,voice)
       for(let j=0;j<52;j++){
         const h=round((2+voice*38)*(1+sin(j*3.14/5+t*12))*.47)
         this.rect((view?352:65)+j*4,160-h,3,1+2*h,this.accent)
@@ -300,8 +302,12 @@ export class Stage{
       const id=mode==='outro'&&n===14?'yanuhk':mode==='outro'&&n===12?'pearl':mode==='alarm'?this.data.foe:mode==='intro'?(n===1||n===14?'terra':'capa'):mode==='ending'?'terra':this.data.ally
       this.rect(0,0,640,18,'#100d21');this.rect(0,340,640,20,'#100d21')
       this.glow(456,190,158+bass*24,this.accent)
+      const active=!!(s.song&&!s.song.ended&&!s.song.error&&s.id===n&&!s.urls[n]&&s.showSingers)
+      const who=id||'capa'
+      const face=active?respond(who,n,performanceAt(n,s.clock,sc.phase,voice,sc.pulse,reduce),sc.phase,voice,reduce):comicAct(who,n,elapsed,line,mode,reduce)
       if(id==='speaker')speaker(c,455,159,k,s.mid,2.4)
-      else sprite(c,id||'capa',round(455+(1-p)**2*200),234+sin(k*2)*3,t,mode==='alarm'?'attack':'talk',true,mode==='alarm'||id==='pater'?2.45:3.1,sc.cut?.actor===id?voice:-1)
+      else if(!portrait(c,who,round(452+(1-p)**2*200),141,mode==='alarm'?201:184,face,reduce,who==='terra'||who==='capa'))
+        sprite(c,who,round(455+(1-p)**2*200),234+sin(k*2)*3,t,mode==='alarm'?'attack':'talk',true,2.45,voice)
       if(mode==='dialog'&&id!=='capa')sprite(c,n===14?'terra':'capa',113,229,t,'idle',false,2.42)
       if(mode==='outro'&&n===2)sprite(c,'idea',165,207+sin(k*3)*6,t,'talk',false,2.6)
       if(mode==='outro'&&n===4)sprite(c,'magmarana',160,230,t,'attack',false,2.8)

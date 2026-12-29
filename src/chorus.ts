@@ -1,7 +1,8 @@
 import {performanceAt} from './acting'
 import type {Stage} from './stage'
 import {soloist} from './soloist'
-import {sprite} from './sprites'
+import {lineups} from './ensemble'
+import {portrait,respond} from './troupe'
 import {lyrics,type Phrase} from './lyrics'
 
 type C=CanvasRenderingContext2D
@@ -9,8 +10,6 @@ const {round,sin,cos,min,max,floor,PI}=Math
 const black='#100e24',white='#fffae5',red='#bc3121'
 // Each character sings a response as a visual device. We keep the original mix.
 const parts=['manager','frog','idea','darktar','magmarana','captain','soldier','pater','blond','darktar','ozmoroth','idea','castaway','empedocle']
-const offsets:Record<string,number>={manager:46,frog:9,idea:44,darktar:54,magmarana:48,captain:51,soldier:42,pater:52,blond:43,ozmoroth:52,castaway:41,empedocle:44}
-
 function find(list:Phrase[]|undefined,t:number){
   if(!list)return
   let l=0,r=list.length
@@ -42,13 +41,17 @@ function halo(c:C,x:number,y:number,r:number,color:string,p:number,t:number){
     if(row<4||j%2)c.fillRect(round(px),round(py),width,width)
   }
 }
-function guest(c:C,who:string,y:number,k:number,p:number,v:number,accent:string){
-  const x=561,scale=who==='frog'?3.3:who==='darktar'?2.65:2.9
-  halo(c,x,y,49,accent,p,k)
-  c.save()
-  c.beginPath();c.arc(x,y,47,0,2*PI);c.clip()
-  sprite(c,who,x,y+offsets[who]*scale,k,'talk',true,scale,v)
-  c.restore()
+// The lower arc masks the straight shoulder edge. Hair, ears and helmets
+// remain in front of the upper rim like a cut-out comic panel.
+function rim(c:C,x:number,y:number,r:number,color:string,p:number,t:number){
+  halo(c,x,y,r+3,color,p,t)
+  c.beginPath()
+  c.arc(x,y,r,0,PI)
+  c.strokeStyle=black;c.lineWidth=4;c.stroke()
+  c.strokeStyle=color;c.lineWidth=1.5;c.stroke()
+  c.lineTo(x-r-22,y-1);c.lineTo(x-r-22,y-r-25)
+  c.lineTo(x+r+22,y-r-25);c.lineTo(x+r+22,y)
+  c.closePath();c.clip()
 }
 const lettering=new Map<string,number[]>()
 function bubble(c:C,phrase:Phrase|undefined,word:number,t:number,pulse:number,answer:boolean,accent:string,air:boolean,reduced:boolean){
@@ -127,10 +130,12 @@ export function chorus(s:Stage,reduced:boolean,shotRight?:boolean){
   const phrase=!a.urls[s.n]?find(lyrics[s.n],t):undefined
   const word=phrase?max(0,phrase[3].filter(time=>time<=t).length-1):0
   const v=sc.data?sc.voice:a.mid
-  const open=min(1,max(0,v-.045)*1.25)
   const act=performanceAt(a.urls[s.n]?0:s.n,t,sc.phase,v,p,reduced)
   if(shotRight!==undefined){
-    if(sc.cut?.actor==='capa'){
+    if(sc.cut?.actor==='captain'){
+      const id=sc.cut.actor
+      portrait(c,id,shotRight?490:149,157,191,respond(id,s.n,act,sc.phase,v,reduced),reduced,!shotRight)
+    }else if(sc.cut?.actor==='capa'){
       const x=shotRight?492:144
       c.save()
       c.translate(x,149)
@@ -140,12 +145,13 @@ export function chorus(s:Stage,reduced:boolean,shotRight?:boolean){
     }
     if(phrase){
       c.save()
-      if(sc.cut?.actor==='capa')c.translate(shotRight?-65:65,0)
+      if(sc.cut?.actor==='capa'||sc.cut?.actor==='captain')c.translate(shotRight?-65:65,0)
       bubble(c,phrase,word,t,p,shotRight,s.accent,true,reduced)
       c.restore()
     }
     return
   }
+  const group=a.urls[s.n]?undefined:lineups(s.n,t)
   const bar=sc.data?max(0,sc.bar):floor(t*2)
   const counter=bar%32
   const answering=counter>=24&&counter<32
@@ -154,7 +160,28 @@ export function chorus(s:Stage,reduced:boolean,shotRight?:boolean){
   c.save()
   halo(c,x,y,65,s.accent,p,k)
   soloist(c,x,y,act,reduced)
-  if(cameo)guest(c,parts[s.n-1],150+round(4*cos(2*k)),k,p,answering?open:open*.56,s.accent)
-  bubble(c,phrase,word,phrase?t:k,p,answering,s.accent,s.air,reduced)
+  if(group){
+    const [from,end,...ids]=group
+    // Keep x=156 clear for the hit line. Collectibles pass in front.
+    for(const [j,id] of ids.entries()){
+      const fade=reduced?1:min(1,max(.05,(t-from-j*.035)/.19),max(.05,(end-t-(2-j)*.02)/.16))
+      const q=1-(1-fade)**3
+      const part=respond(id,s.n,act,sc.phase,v,reduced)
+      const u=round(256+j*145+3*sin(k*1.35+j*2))
+      const h=round((s.air?163:173)+(j===1?-4:3)+3*cos(k*1.74+j*2)+(1-q)*9)
+      c.save()
+      c.globalAlpha*=fade
+      rim(c,u,h,round(48*q),s.accent,p,k+j*.61)
+      portrait(c,id,u,h,round((j===1?116:111)*q),part,reduced)
+      c.restore()
+    }
+  }else if(cameo){
+    const id=parts[s.n-1],u=555,h=153+round(4*cos(2*k))
+    c.save();rim(c,u,h,53,s.accent,p,k)
+    portrait(c,id,u,h,122,respond(id,s.n,act,sc.phase,v,reduced),reduced)
+    c.restore()
+  }
+  if(group)c.translate(-6,s.air?-4:-7)
+  bubble(c,phrase,word,phrase?t:k,p,!group&&answering,s.accent,s.air,reduced)
   c.restore()
 }
