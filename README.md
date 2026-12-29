@@ -6,6 +6,8 @@ Avventura 2D indipendente in 14 livelli. Adattamento dal fumetto *Orbit Orbit* d
 
 ## Gioca
 
+Premi **F** per entrare e uscire dallo schermo intero. Puoi usare anche il comando nel menu principale, in pausa o il pulsante con i quattro angoli accanto a **Indizi**. L’occhio sulla copertina nasconde e mostra i comandi.
+
 Usa A e D o le frecce. Spazio o W per saltare. Nei capitoli 01, 07, 08, 12 e 13 vola anche in verticale con W e S. Raccogli tre oggetti, raggiungi il personaggio, leggi la scena e risolvi l’enigma. Premi Avanza o E per seguire automaticamente il percorso fino all’incontro. Nei capitoli 04, 07, 09 e 11 tieni premuto Z oppure Impulso e schiva i colpi. Attraversa il varco per terminare ciascuna tappa.
 
 Dopo l’enigma e gli eventuali combattimenti, segui la musica fino all’ultima nota. Raccogli gli oggetti sulla linea tratteggiata, cerca gli anelli d’oro e colpisci i nemici rossi con Z. Ogni sezione del brano cambia la missione indicata in alto. E commuta tra assistenza e comandi manuali. Sbagliare interrompe la combo. Il varco finale si apre soltanto quando il lettore termina la traccia. Se stai ancora risolvendo l’enigma o affrontando un boss puoi concludere con calma.

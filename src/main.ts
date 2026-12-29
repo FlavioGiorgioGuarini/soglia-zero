@@ -1,3 +1,4 @@
+import {fullButton,isFull,syncFull,toggleFull} from './fullscreen'
 import {Gallery,galleryMarkup} from './gallery'
 import {titleFrame} from './title'
 import './style.css'
@@ -106,9 +107,9 @@ function home(){
     <img class="cover" src="${stage.art.cover.src}" alt="Caparezza · Orbit Orbit" draggable="false">
     <canvas id="panorama" aria-hidden="true"></canvas>
     <nav aria-label="Menu principale">${db.last?btn('continue','Riprendi　'+pad(db.last),'primary'):''}${btn('new',db.last?'Nuova partita':'Inizia il viaggio',db.last?'':'primary')}
-    ${btn('levels','Capitoli　01–14')}${btn('cast','Volti del fumetto')}${btn('settings','Opzioni e audio')}${btn('credits','Crediti')}${btn('full','Schermo intero')}</nav>
+    ${btn('levels','Capitoli　01–14')}${btn('cast','Volti del fumetto')}${btn('settings','Opzioni e audio')}${btn('credits','Crediti')}${fullButton()}</nav>
     <button id="menuMusic" type="button" data-act="menuMusic" aria-label="Musica del menu · Fluttuo, orbito strumentale" aria-pressed="false"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i><span>Attiva musica</span></button>
-    <button class="viewCover" data-act="cover" aria-label="Nascondi o mostra i comandi" title="Copertina senza comandi">⛶</button>
+    <button class="viewCover" data-act="cover" aria-label="Nascondi o mostra i comandi" title="Copertina senza comandi"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 10L6 5H14L19 10L14 15H6Z"/><path d="M9 9H11V11H9Z"/></svg></button>
   </section>`)
   sound.menu.enter()
 }
@@ -116,7 +117,7 @@ function levels(){
   panel('levels','Scegli il capitolo',`<div class="levels">${comic.map((p,i)=>btn('level'+(i+1),`<b>${pad(i+1)}</b><span>${p.title}<small>${p.song}</small></span>${db.complete&(1<<i)?'✓':db.runs[i].mask?'◐':''}`)).join('')}</div>`,'menu')
 }
 function credits(){
-  panel('credits','Titoli di coda',`<p>Orbit Orbit · v3.7.2<br>Un gioco di Flavio Giorgio Guarini<br>Realizzazione assistita da Codex</p>
+  panel('credits','Titoli di coda',`<p>Orbit Orbit · v3.7.3<br>Un gioco di Flavio Giorgio Guarini<br>Realizzazione assistita da Codex</p>
   <p>Adattamento indipendente da <i>Orbit Orbit</i> di Caparezza, edito da Sergio Bonelli Editore. Il percorso del disco e del manoscritto è ispirato ad <i>Attraverso l’odio</i> di Othelloman.</p>
   <p>Soggetto e sceneggiatura del fumetto di Caparezza. Disegni di Laura Camelli, Sergio Gerasi, Nicola Mari, Renato Riccio, Stefano Tamiazzo, Riccardo Torti e Yi Yang. Copertina e design di Matteo De Longis. Copertine interne di Marco Nizzoli.</p>
   <p>Dialoghi riscritti, grafica pixel originale e suoni Web Audio. Copertina adattata in pixel art e fondali aggiuntivi creati con Higgsfield. Musiche originali incluse. Orbit Orbit di Caparezza. Proposta non ufficiale.</p>${btn('menu','Menu principale','primary')}${btn('levels','Capitoli')}`)
@@ -170,14 +171,14 @@ function typeAll(){typed=text.length;if(el('type'))el('type').textContent=text}
 function play(){
   const boss=run().phase==='boss',concert=run().phase==='concert'
   change('play',`<div class="heads"><div class="top"><div class="info"><strong>${pad(n)} / ${page().title}</strong><span id="objective"></span></div>
-  <div class="actions">${btn('archive','Indizi','tiny')}${btn('pause','Ⅱ','tiny')}</div></div>
+  <div class="actions">${btn('archive','Indizi','tiny')}${fullButton(true)}${btn('pause','Ⅱ','tiny')}</div></div>
   <div id="vitals"></div>
   ${concert?'<button id="storyAction" data-act="story" hidden><canvas width="160" height="80" aria-hidden="true"></canvas><span><b></b><em></em><strong></strong></span></button>':''}
   <div id="radioLine" hidden></div><div class="timeline"><i></i></div><button hidden id="audioRetry" data-act="retryMusic">Riprendi la musica ▶</button><div class="controls"><div class="pad">
   <button data-hold="left">◀</button><button data-hold="right">▶</button>
   <button data-hold="up">${fly(n)?'▲':'Salta'}</button>${fly(n)?'<button data-hold="down">▼</button>':''}</div>
   <div class="pad">${boss||concert?'<button data-hold="fire" class="fire">Z · Impulso</button>':''}${boss?'':btn('auto','Avanza ▶','tiny auto')}</div>
-  </div><div class="help">${fly(n)?'WASD · Pilota':'A D · Muovi　 SPAZIO · Salta'}　 E · ${boss?'Colpisci':concert?'Assistenza　 Z · Impulso　 X · Vignetta':'Avanza'}　 ESC · Pausa</div></div>`)
+  </div><div class="help">${fly(n)?'WASD · Pilota':'A D · Muovi　 SPAZIO · Salta'}　 E · ${boss?'Colpisci':concert?'Assistenza　 Z · Impulso　 X · Vignetta':'Avanza'}　 F · Schermo intero　 ESC · Pausa</div></div>`)
   hud()
 }
 function hud(){
@@ -261,7 +262,7 @@ function pause(){
   lastMode=mode;stage.auto=false
   sound.pause();save()
   panel('pause','In pausa',`<p>${page().song} · ${temporary?'Salvataggio temporaneo':'Checkpoint attivo'}</p>
-   ${btn('resume','Riprendi','primary')}${btn('settings','Opzioni e audio')}${btn('restart','Ricomincia capitolo')}${btn('menu','Menu principale')}`)
+   ${btn('resume','Riprendi','primary')}${btn('settings','Opzioni e audio')}${fullButton()}${btn('restart','Ricomincia capitolo')}${btn('menu','Menu principale')}`)
 }
 let galleryFrom='',leaf=0
 function albumArt(i:number){
@@ -287,7 +288,7 @@ function action(a:string){
   sound.unlock();if(!sound.song)sound.fx('tap')
   switch(a){
     case 'cover':ui.querySelector('.home')?.classList.toggle('clean');return
-    case 'full':if(document.fullscreenElement)void document.exitFullscreen();else if(document.documentElement.requestFullscreen)void document.documentElement.requestFullscreen().catch(()=>toast('Schermo intero non disponibile'));else toast('Usa lo schermo intero del browser');return
+    case 'full':void toggleFull(toast);return
     case 'menu':home();return
     case 'levels':if(sound.id)sound.track(0);levels();return
     case 'new':if(db.last){panel('reset','Nuova partita',btn('erase','Azzera i progressi e riparti','primary'),'menu');return}begin(1);return
@@ -381,7 +382,11 @@ function press(k:string){
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return
   if((e.target as HTMLElement)?.id!=='menuMusic')sound.menu.gesture()
+  if(e.code==='KeyF'&&!(e.target as HTMLElement)?.closest('input,select,textarea,[contenteditable]')){
+    e.preventDefault();action('full');return
+  }
   if(e.code==='Escape'){
+    if(isFull()){void toggleFull(toast);return}
     if(mode==='play')pause()
     else if(mode==='pause')action('resume')
     else if(mode==='settings')action('apply')
@@ -419,6 +424,9 @@ function size(){
   screen.style.width=640*scale+'px';screen.style.height=360*scale+'px'
 }
 addEventListener('resize',size)
+for(const name of ['fullscreenchange','webkitfullscreenchange']){
+  document.addEventListener(name,()=>{syncFull();requestAnimationFrame(size)})
+}
 function controller(){
   const g=navigator.getGamepads?.()[0]
   if(!g)return

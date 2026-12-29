@@ -174,3 +174,17 @@ label input[type=checkbox]{width:22px;height:22px}
 @media(max-aspect-ratio:736/1000){
  #menuMusic{right:max(4%,calc(50% - 255px));bottom:max(2.5%,env(safe-area-inset-bottom));height:clamp(35px,5.6dvh,54px);width:min(calc(46% - 2.5px),252.5px);border-left:3px solid #ff7046;padding:0 8px;gap:8px;font-size:clamp(10px,2.7vw,15px)}
 }
+.viewCover{display:grid;place-items:center;width:40px;height:38px;padding:0}
+.expand svg{display:block;flex:none}
+@media(max-width:500px){
+ .top .actions{gap:4px}
+ .top .actions button{min-width:32px;padding:6px}
+ .top .info{max-width:calc(100% - 135px)}
+}
+@media(max-width:700px) and (orientation:landscape){
+ .heads:has(#storyAction) .actions{flex-wrap:wrap;justify-content:flex-end;max-width:18vw}
+}
+@media(min-width:950px) and (max-width:1260px) and (orientation:landscape){
+ .heads:has(#storyAction) .actions{gap:4px}
+ .heads:has(#storyAction) .actions .key{min-width:36px;padding:6px;font-size:12px}
+}
