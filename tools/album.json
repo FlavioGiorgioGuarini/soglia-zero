@@ -1,0 +1,86 @@
+[
+  {
+    "id": "01",
+    "song": "Fluttuo, orbito",
+    "duration": 206.646,
+    "sha256": "abf857271bf1ed1363b2192c2f379ecb1d27497a2d2c3c81cd3fd2ba6ca71c4e"
+  },
+  {
+    "id": "02",
+    "song": "Il pianeta delle idee",
+    "duration": 241.313,
+    "sha256": "d44083e077f9c2169e5cf4ae51caa0469b916fe29f70ead6e5aab1935a6bf60c"
+  },
+  {
+    "id": "03",
+    "song": "Io sono il viaggio",
+    "duration": 333.276,
+    "sha256": "d34f6d8958defd2918d04d73dd3fbba28a57e12dcacf9c6ffce4b478f350ce90"
+  },
+  {
+    "id": "04",
+    "song": "Darktar",
+    "duration": 242.451,
+    "sha256": "d8f6c8e95ae9ddfdb1632ae2d58c566218fc7f2f50246f0dcd29543e50a75bf9"
+  },
+  {
+    "id": "05",
+    "song": "A Comic Book Saved My Life",
+    "duration": 252.854,
+    "sha256": "6201150fc3415b48b9804d4b8a2b71aa6ef130a93f2fd607e82f284b732aa91b"
+  },
+  {
+    "id": "06",
+    "song": "Il banditore",
+    "duration": 237.714,
+    "sha256": "755490475d9dd97a6a7ebf4d868cbc7953c331a97061a8328a796c98791ab330"
+  },
+  {
+    "id": "07",
+    "song": "Autovorbit",
+    "duration": 266.983,
+    "sha256": "fe45c116d6a71812d694e0cf0b4b95a6ebb4f949f03f60698d29060290449321"
+  },
+  {
+    "id": "08",
+    "song": "Curiosity (oltre il bagliore)",
+    "duration": 298.365,
+    "sha256": "6304d21a83c29df1e41a8f007bb46ff3b581ecb5c85dae6a42bc5c81667e8e18"
+  },
+  {
+    "id": "09",
+    "song": "Gli occhi della mente",
+    "duration": 236.286,
+    "sha256": "a570c752a1044cd27aa369df0796bc5563a1ed84aa6c3665d34ae53b3a7c7f7d"
+  },
+  {
+    "id": "10",
+    "song": "Come la musica elettronica",
+    "duration": 254.096,
+    "sha256": "de915745db2a270ef606101939870e248667ca522a4b7e449d424c1fee01cdc9"
+  },
+  {
+    "id": "11",
+    "song": "The NDE",
+    "duration": 239.781,
+    "sha256": "43305eea3a13f362ab0ad9fcfe698246329a7fd04d81d90b321fe583be4219ee"
+  },
+  {
+    "id": "12",
+    "song": "Pathosfera",
+    "duration": 293.698,
+    "sha256": "b373ec29924332c95be138e9d0a86ad3bf13a3ba502e88e5aafc89ee3aa9951a"
+  },
+  {
+    "id": "13",
+    "song": "Cosmonaufrago",
+    "duration": 300.234,
+    "sha256": "053685475cf440db977e704ee641cfcb52b06f29fb19cb9f5eaa206d7e1a4c49"
+  },
+  {
+    "id": "14",
+    "song": "Perlificat",
+    "duration": 278.221,
+    "sha256": "5de1013c1b0664303f4cd90335630ce34d67849a5c83fbd243a7ec9889e2a36b"
+  }
+]

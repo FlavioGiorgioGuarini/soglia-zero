@@ -1,3 +1,4 @@
+import {titleFrame} from './title'
 import './style.css'
 import {comic} from './comic'
 import {Stage,fly,pad,fresh,type Save} from './stage'
@@ -32,7 +33,7 @@ function read(){
     if(o.last>4)o.last--
   }
   if(o?.version===3&&Number.isInteger(o.last)&&o.last>=0&&o.last<=14&&Array.isArray(o.runs)&&o.runs.length===14&&
-    o.runs.every((r:Save,i:number)=>r&&Number.isInteger(r.mask)&&r.mask>=0&&r.mask<8&&['roam','boss','clear','done'].includes(r.phase)&&
+    o.runs.every((r:Save,i:number)=>r&&Number.isInteger(r.mask)&&r.mask>=0&&r.mask<8&&['roam','boss','concert','clear','done'].includes(r.phase)&&
     (r.phase==='roam'||r.mask===7)&&(r.phase!=='boss'||comic[i].foe)))return o as ReturnType<typeof empty>
   return empty()
 }
@@ -57,7 +58,19 @@ const page=()=>comic[n-1]
 const run=()=>db.runs[n-1]
 const count=(v:number)=>v.toString(2).split('1').length-1
 const names:Record<string,string>={capa:'Caparezza',terra:'Michele',idea:'Idea',darktar:'Darktar',magmarana:'Magmarana',frog:'Magmarana',pater:'Pater',blond:'Il Biondo',yanuhk:'Yanùhk',captain:'Capitan Fumetto',empedocle:'Empedocle',speaker:'Universo',soldier:'Soldato matita',matita:'Soldato matita',ozmoroth:'Ozmoroth',pearl:'Perla',perla:'Perla',ship:'Airstream',enemy:'Catrame'}
-function save(){db.last=n;persist(key,db)}
+function save(){
+  db.last=n
+  if(sound.id===n&&sound.song){
+    const r=run()
+    if(sound.song.currentTime>0&&!sound.song.seeking)r.at=sound.song.currentTime
+    if(r.phase==='concert')r.points=stage.concert.points
+  }
+  persist(key,db)
+}
+function clock(t:number){
+  return Math.floor(t/60)+':'+pad(Math.floor(t%60))
+}
+addEventListener('pagehide',()=>{if(sound.id===n&&n>0)save()})
 function toast(t:string){
   el('toast').textContent=t
   el('toast').hidden=false
@@ -75,12 +88,13 @@ function panel(id:string,title:string,content:string,back=''){
   change(id,`<div class="shade"><article class="panel"><div class="kicker">✦　 ORBIT ORBIT　 /　 ${pad(n)}</div><h2>${title}</h2>${content}${back?btn(back,'◀　Indietro','back'):''}</article></div>`)
 }
 function home(){
+  if(sound.id===n&&n>0)save()
   sound.track(0)
   stage.load(1,fresh())
   document.documentElement.style.setProperty('--accent','#87d9e8')
   change('menu',`<section class="home" aria-label="Caparezza · Orbit Orbit">
     <img class="cover" src="${stage.art.cover.src}" alt="Caparezza · Orbit Orbit" draggable="false">
-    <div class="spark" aria-hidden="true"></div>
+    <canvas id="panorama" aria-hidden="true"></canvas>
     <nav aria-label="Menu principale">${db.last?btn('continue','Riprendi　'+pad(db.last),'primary'):''}${btn('new',db.last?'Nuova partita':'Inizia il viaggio',db.last?'':'primary')}
     ${btn('levels','Capitoli　01–14')}${btn('settings','Opzioni e audio')}${btn('credits','Crediti')}${btn('full','Schermo intero')}</nav>
     <button class="viewCover" data-act="cover" aria-label="Nascondi o mostra i comandi" title="Copertina senza comandi">⛶</button>
@@ -90,7 +104,7 @@ function levels(){
   panel('levels','Scegli il capitolo',`<div class="levels">${comic.map((p,i)=>btn('level'+(i+1),`<b>${pad(i+1)}</b><span>${p.title}<small>${p.song}</small></span>${db.complete&(1<<i)?'✓':db.runs[i].mask?'◐':''}`)).join('')}</div>`,'menu')
 }
 function credits(){
-  panel('credits','Titoli di coda',`<p>Orbit Orbit · v3.2.0<br>Un gioco di Flavio Giorgio Guarini<br>Realizzazione assistita da Codex</p>
+  panel('credits','Titoli di coda',`<p>Orbit Orbit · v3.3.0<br>Un gioco di Flavio Giorgio Guarini<br>Realizzazione assistita da Codex</p>
   <p>Adattamento indipendente da <i>Orbit Orbit</i> di Caparezza, edito da Sergio Bonelli Editore. Il percorso del disco e del manoscritto è ispirato ad <i>Attraverso l’odio</i> di Othelloman.</p>
   <p>Dialoghi riscritti, grafica pixel originale e suoni Web Audio. Copertina adattata in pixel art e fondali aggiuntivi creati con Higgsfield. Musiche originali incluse. Orbit Orbit di Caparezza. Proposta non ufficiale.</p>${btn('menu','Menu principale','primary')}${btn('levels','Capitoli')}`)
 }
@@ -111,12 +125,16 @@ let skipUntil=0
 function begin(i:number,replay=false){
   skipUntil=0
   n=i
-  if(replay)db.runs[n-1]=fresh()
-  stage.load(n,run());sound.track(run().mask?n:0);save()
+  if(replay||run().phase==='done')db.runs[n-1]=fresh()
+  // Earlier releases marked a gate as open immediately after the puzzle.
+  const r=run()
+  if(r.phase==='clear'&&!r.at)r.phase='concert'
+  stage.load(n,r)
+  sound.track(r.phase!=='clear'&&(r.mask||r.at)?n:0,r.at)
+  save()
   document.documentElement.style.setProperty('--accent',stage.accent)
-  if(run().phase==='done')film('outro')
-  else if(run().phase==='boss')film('alarm')
-  else if(run().mask)play()
+  if(run().phase==='boss')film('alarm')
+  else if(run().mask||run().at)play()
   else film('intro')
 }
 function film(which:'intro'|'dialog'|'alarm'|'outro'|'ending'){
@@ -125,7 +143,7 @@ function film(which:'intro'|'dialog'|'alarm'|'outro'|'ending'){
     intro:[p.title,p.intro,'enter',fly(n)?'Decolla':'Entra'],
     dialog:[who,p.speech,'solve','Apri enigma'],
     alarm:[names[p.foe]||p.foe,'Tieni premuto Z o Impulso e schiva i colpi. Ogni risposta apre un varco.','fight','Combatti'],
-    outro:[p.song,p.outro,'next',n===14?'Epilogo':'Capitolo '+pad(n+1)],
+    outro:[p.song,p.outro+(run().points?'　✦ '+run().points+' punti':''),'next',n===14?'Epilogo':'Capitolo '+pad(n+1)],
     ending:['PERLE IDEE','La pagina che credevi bianca era piena di possibilità. Le tue idee restano in orbita.　'+count(db.complete)+' / 14 capitoli attraversati.','credits','Titoli di coda']
   }[which]
   change(which,`<div class="film"><div class="filmhead"><span>${which==='outro'?'✦ FINE':which==='ending'?'EPILOGO':'CAP.'} ${pad(n)}　 /　 ${p.song}</span>${btn('menu','Menu','tiny')}</div>
@@ -136,25 +154,32 @@ function film(which:'intro'|'dialog'|'alarm'|'outro'|'ending'){
 }
 function typeAll(){typed=text.length;if(el('type'))el('type').textContent=text}
 function play(){
-  const boss=run().phase==='boss'
+  const boss=run().phase==='boss',concert=run().phase==='concert'
   change('play',`<div class="heads"><div class="top"><div class="info"><strong>${pad(n)} / ${page().title}</strong><span id="objective"></span></div>
   <div class="actions">${btn('archive','Indizi','tiny')}${btn('pause','Ⅱ','tiny')}</div></div>
-  <div id="vitals"></div><div class="controls"><div class="pad">
+  <div id="vitals"></div><div class="timeline"><i></i></div><button hidden id="audioRetry" data-act="retryMusic">Riprendi la musica ▶</button><div class="controls"><div class="pad">
   <button data-hold="left">◀</button><button data-hold="right">▶</button>
   <button data-hold="up">${fly(n)?'▲':'Salta'}</button>${fly(n)?'<button data-hold="down">▼</button>':''}</div>
-  ${boss?'<button data-hold="fire" class="fire">Z · Impulso</button>':btn('auto','Avanza ▶','tiny auto')}
-  </div><div class="help">${fly(n)?'WASD · Pilota':'A D · Muovi　 SPAZIO · Salta'}　 E · ${boss?'Colpisci':'Avanza'}　 ESC · Pausa</div></div>`)
+  <div class="pad">${boss||concert?'<button data-hold="fire" class="fire">Z · Impulso</button>':''}${boss?'':btn('auto','Avanza ▶','tiny auto')}</div>
+  </div><div class="help">${fly(n)?'WASD · Pilota':'A D · Muovi　 SPAZIO · Salta'}　 E · ${boss?'Colpisci':concert?'Assistenza　 Z · Impulso':'Avanza'}　 ESC · Pausa</div></div>`)
   hud()
 }
 function hud(){
   const r=run(),boss=r.phase==='boss'
-  const objective=boss?'Tieni premuto Z e schiva':r.phase==='clear'?'Raggiungi il varco':r.mask===7?'Raggiungi '+(names[page().ally]||page().ally):'Raccogli '+page().item+'　'+count(r.mask)+'/3'
+  const objective=r.phase==='concert'?stage.concert.objective:boss?'Tieni premuto Z e schiva':r.phase==='clear'?'Raggiungi il varco':r.mask===7?'Raggiungi '+(names[page().ally]||page().ally):'Raccogli '+page().item+'　'+count(r.mask)+'/3'
   if(el('objective').textContent!==objective)el('objective').textContent=objective
-  const life='♥'.repeat(stage.hp)+'♡'.repeat(5-stage.hp)+'　'+(sound.song?'♫ '+Math.floor(sound.clock/60)+':'+pad(Math.floor(sound.clock%60)):'')
+  const song=sound.song
+  const length=song&&Number.isFinite(song.duration)?song.duration:0
+  const progress=length?Math.min(1,sound.clock/length):0
+  const life=(r.phase==='concert'?'✦ '+stage.concert.points+'　×'+stage.concert.combo:'♥'.repeat(stage.hp)+'♡'.repeat(5-stage.hp))+
+    (song?'　♫ '+clock(sound.clock)+(length?' / '+clock(length):''):'')
+  ui.querySelector<HTMLElement>('.timeline i')!.style.transform='scaleX('+progress+')'
+  el('audioRetry').hidden=!(song&&!song.ended&&(song.error||song.paused&&age>1.5))
+  if(song&&song.currentTime>(r.at||0)+5)save()
   const beat=sound.score.data?' · '+Math.round(sound.score.data.bpm)+' BPM':''
   if(el('vitals').textContent!==life+beat)el('vitals').textContent=life+beat
   const b=ui.querySelector('.auto')
-  const s=stage.auto?'Ferma ■':r.phase==='clear'?'Varco ▶':'Avanza ▶'
+  const s=r.phase==='concert'?(stage.auto?'Manuale':'Assisti'):stage.auto?'Ferma ■':r.phase==='clear'?'Varco ▶':'Avanza ▶'
   if(b&&b.textContent!==s)b.textContent=s
 }
 function event(what:string){
@@ -162,25 +187,33 @@ function event(what:string){
     case 'pick':save();toast(clues[n-1][Math.min(2,count(run().mask)-1)]);break
     case 'talk':film('dialog');break
     case 'retry':toast('Riprova dal checkpoint');break
-    case 'win':run().phase='clear';stage.reset();save();play();sound.fx('warp');toast('Passaggio aperto!');break
-    case 'exit':run().phase='done';db.complete|=1<<(n-1);save();film('outro');break
+    case 'win':
+      run().phase='concert'
+      stage.reset();save();play()
+      toast('Segui il ritmo · Schiva o colpisci con Z')
+      break
+    case 'lastNote':
+      if(!sound.song?.ended)return
+      save()
+      run().phase='clear';stage.reset();save();play();toast('Ultima nota · Varco aperto!')
+      break
+    case 'exit':if(run().phase!=='clear')return;run().phase='done';db.complete|=1<<(n-1);save();film('outro');break
   }
 }
 function puzzleScreen(){
   panel('puzzle','',`<div id="puzzle"></div>${btn('play','◀ Torna al gioco','back')}`)
   release=puzzle(el('puzzle'),n,()=>{
-    run().phase=page().foe?'boss':'clear'
-    stage.reset();save()
-    if(page().foe)film('alarm')
-    else{play();toast('Enigma risolto · Raggiungi il varco')}
+    if(!page().foe){event('win');return}
+    run().phase='boss'
+    stage.reset();save();film('alarm')
   },ok=>sound.fx(ok?'tap':'hit'))
 }
 function pause(){
   if(!['play','dialog','intro','alarm','outro','ending'].includes(mode))return
   lastMode=mode;stage.auto=false
-  sound.pause()
+  sound.pause();save()
   panel('pause','In pausa',`<p>${page().song} · ${temporary?'Salvataggio temporaneo':'Checkpoint attivo'}</p>
-   ${btn('resume','Riprendi','primary')}${lastMode==='play'&&sound.score.data?.cues.length?btn('voice','Vai alla prossima scena parlata'):''}${btn('settings','Opzioni e audio')}${btn('restart','Ricomincia capitolo')}${btn('menu','Menu principale')}`)
+   ${btn('resume','Riprendi','primary')}${btn('settings','Opzioni e audio')}${btn('restart','Ricomincia capitolo')}${btn('menu','Menu principale')}`)
 }
 function archive(){
   panel('archive','Taccuino',clues[n-1].map((c,i)=>`<p>${pad(i+1)} · ${run().mask&(1<<i)?c:'Da scoprire'}</p>`).join('')+btn('disc','Disco e manoscritto　'+count(db.records)+'/14')+btn('play','Torna al gioco','primary'))
@@ -197,7 +230,7 @@ function action(a:string){
     case 'continue':begin(db.last);return
     case 'restart':panel('reset','Ricomincia?',btn('again','Riavvia questo capitolo','primary'),'resume');return
     case 'again':begin(n,true);return
-    case 'enter':case 'play':case 'fight':if(sound.id!==n)sound.track(n);stage.auto=false
+    case 'enter':case 'play':case 'fight':if(sound.id!==n&&run().phase!=='clear')sound.track(n,run().at);stage.auto=false
       if(a==='play'&&stage.x>=1290&&run().phase==='roam'&&run().mask===7)stage.x=1250
       play();return
     case 'auto':stage.use();return
@@ -205,19 +238,12 @@ function action(a:string){
     case 'pause':pause();return
     case 'resume':sound.resume();if(lastMode==='play')play();else film(lastMode as 'dialog'|'alarm'|'intro'|'outro'|'ending');return
     case 'settings':prior=mode;options();return
-    case 'apply':if(prior==='pause'){const id=lastMode==='intro'?0:n;if(sound.id!==id)sound.track(id);action('resume')}else home();return
+    case 'apply':if(prior==='pause'){const id=lastMode==='intro'?0:n;if(sound.id!==id&&run().phase!=='clear')sound.track(id,run().at);action('resume')}else home();return
     case 'solve':puzzleScreen();return
-    case 'voice':{
-      const data=sound.score.data
-      const next=data?.cues.find(v=>v.start>sound.clock+.05)??data?.cues[0]
-      if(next&&sound.song){
-        skipUntil=0
-        sound.song.currentTime=Math.max(0,next.start-.14)
-        sound.resume()
-        play()
-      }
+    case 'retryMusic':
+      if(sound.song?.error)sound.track(n,run().at)
+      else sound.resume()
       return
-    }
     case 'next':if(n===14)film('ending');else begin(n+1);return
     case 'credits':credits();return
     case 'test':sound.fx('warp');return
@@ -229,7 +255,7 @@ function action(a:string){
       return
     }
   }
-  if(a.startsWith('level'))begin(Number(a.slice(5)))
+  if(a.startsWith('level'))begin(Number(a.slice(5)),true)
 }
 ui.addEventListener('click',e=>{
   const a=(e.target as Element).closest<HTMLElement>('[data-act]')?.dataset.act
@@ -336,7 +362,7 @@ function frame(ms:number){
     if(mode!=='pause'){
       time+=dt;sound.sample(dt,mode)
       const cut=sound.score.cut
-      const onAir=mode==='play'&&cut&&sound.clock>=skipUntil&&stage.keys.size===0&&!stage.auto
+      const onAir=mode==='play'&&!sound.song?.ended&&cut&&sound.clock>=skipUntil&&stage.keys.size===0&&!stage.auto
       if(onAir&&cut){
         if(!el('broadcast')){
           const box=document.createElement('div')
@@ -361,7 +387,8 @@ function frame(ms:number){
         const x=Math.floor(age*42)
         if(x>typed){typed=x;el('type').textContent=text.slice(0,x)}
       }
-      if(age<.2||['play','menu','intro','dialog','outro','ending','alarm','settings'].includes(mode))stage.paint(time,onAir?'broadcast':mode,age,settings.reduced)
+      if(mode==='menu')titleFrame(el('panorama') as HTMLCanvasElement,stage.art.cover,time,settings.reduced)
+      else if(age<.2||['play','intro','dialog','outro','ending','alarm','settings'].includes(mode))stage.paint(time,onAir?'broadcast':mode,age,settings.reduced)
     }
   }
   requestAnimationFrame(frame)

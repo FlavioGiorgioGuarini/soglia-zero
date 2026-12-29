@@ -31,15 +31,15 @@ export class Sound{
       if(this.ctx.state==='suspended')void this.ctx.resume().catch(()=>{})
     }catch{}
   }
-  mix(){if(this.master)this.master.gain.setTargetAtTime(this.muted?0:this.volume, this.ctx!.currentTime,.01)}
+  mix(){if(this.song&&!this.master)this.song.volume=this.muted?0:this.volume;if(this.master)this.master.gain.setTargetAtTime(this.muted?0:this.volume, this.ctx!.currentTime,.01)}
   attach(n:number,file:File,start=true){
     if(this.urls[n])URL.revokeObjectURL(this.urls[n])
     this.urls[n]=URL.createObjectURL(file)
     if(start)this.track(n)
   }
   pause(){this.song?.pause();if(this.ctx)void this.ctx.suspend().catch(()=>{})}
-  resume(){this.unlock();if(this.song)void this.song.play().catch(()=>{})}
-  track(n:number){
+  resume(){this.unlock();if(this.song&&!this.song.ended)void this.song.play().catch(()=>{})}
+  track(n:number,offset=0){
     const previous=this.song
     this.node?.disconnect()
     this.score.dispose()
@@ -55,20 +55,29 @@ export class Sound{
     this.clock=0
     this.id=n
     const path=this.urls[n]||(n>0?'./album/'+trackNames[n-1]+'.m4a':'')
-    if(path&&this.ctx&&this.analyser){
+    if(path){
       const a=this.song=new Audio(path)
-      a.loop=true
+      a.loop=false
       a.preload='auto'
-      this.node=this.ctx.createMediaElementSource(a)
-      if(!this.urls[n]){
-        this.score.connect(this.ctx,this.node,this.analyser)
-        void this.score.load(n)
-      }else this.node.connect(this.analyser)
+      if(this.ctx&&this.analyser){
+        this.node=this.ctx.createMediaElementSource(a)
+        if(!this.urls[n])this.score.connect(this.ctx,this.node,this.analyser)
+        else this.node.connect(this.analyser)
+      }else this.mix()
+      if(!this.urls[n])void this.score.load(n)
+      if(offset>0&&Number.isFinite(offset)){
+        a.addEventListener('loadedmetadata',()=>{
+          if(a===this.song&&Number.isFinite(a.duration))a.currentTime=Math.max(0,Math.min(offset,a.duration-.25))
+        },{once:true})
+      }
       void a.play().catch(()=>{})
     }
   }
   sample(dt:number,mode:string){
-    if(!this.analyser||!this.ctx||this.ctx.state!=='running')return
+    if(!this.analyser||!this.ctx||this.ctx.state!=='running'){
+      this.clock=this.song?.currentTime||0
+      return
+    }
     const a=this.analyser
     a.getByteFrequencyData(this.bands)
     a.getFloatTimeDomainData(this.samples)

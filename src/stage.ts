@@ -1,3 +1,4 @@
+import {Concert} from './concert'
 import {horizon} from './horizon'
 import {relic,speaker} from './relics'
 import {backdrop} from './backdrop'
@@ -6,8 +7,8 @@ import {comic} from './comic'
 import type {Sound} from './audio'
 
 export const fly=(n:number)=>[1,7,8,12,13].includes(n)
-export type Phase='roam'|'boss'|'clear'|'done'
-export type Save={mask:number,phase:Phase}
+export type Phase='roam'|'concert'|'boss'|'clear'|'done'
+export type Save={mask:number,phase:Phase,at?:number,points?:number}
 export const fresh=():Save=>({mask:0,phase:'roam'})
 export const clamp=(n:number,l:number,h:number)=>Math.max(l,Math.min(h,n))
 export const pad=(n:number)=>('0'+n).slice(-2)
@@ -17,6 +18,7 @@ const TAU=Math.PI*2
 type Particle={x:number,y:number,vx:number,vy:number,age:number,life:number,color:string}
 type Shot={x:number,y:number,vx:number,vy:number,evil:boolean}
 export class Stage{
+  concert=new Concert()
   x=54;y=304;vy=0;ground=true;scroll=0;face=false;time=0;auto=false;walk=false
   hp=5;enemyHp=6;hit=0;hurt=0;cool=0;attack=0;enemyCool=.95
   shots:Shot[]=[];dust:Particle[]=[];pop='';duration=0;popX=0;popY=0
@@ -44,6 +46,7 @@ export class Stage{
     this.hit=this.hurt=this.cool=this.attack=this.duration=0
     this.enemyCool=1.35;this.hp=5;this.enemyHp=this.n===11?8:6
     this.shots=[];this.dust=[];this.scroll=clamp(this.x-215,0,940)
+    if(this.run.phase==='concert')this.concert.reset(this)
   }
   get goal(){
     if(this.run.phase==='clear')return {x:1502,y:this.air?194:304}
@@ -63,11 +66,13 @@ export class Stage{
   fire(){
     if(this.cool>0)return
     this.cool=.24;this.attack=.19;this.sound.fx('blast')
+    if(this.run.phase==='concert')return
     const y=this.y-32,delta=this.run.phase==='boss'?this.bossY-36-y:0
     const a=this.run.phase==='boss'?Math.atan2(delta,1410-this.x):this.face?Math.PI:0
     this.shots.push({x:this.x,y,vx:cos(a)*615,vy:sin(a)*615,evil:false})
   }
   use(){
+    if(this.run.phase==='concert'){this.auto=!this.auto;return}
     if(this.run.phase==='boss'){this.fire();return}
     const target=this.goal
     if(this.run.mask===7&&abs(this.x-target.x)<87&&abs(this.y-target.y)<85){
@@ -86,6 +91,11 @@ export class Stage{
     const a=this.air, boss=this.run.phase==='boss', k=this.keys
     this.time+=dt
     for(const v of ['hit','hurt','cool','attack','duration'] as const)this[v]=Math.max(0,this[v]-dt)
+    if(this.run.phase==='concert'){
+      if(this.sound.song?.ended){this.event('lastNote');return}
+      this.concert.tick(this,dt)
+      return
+    }
     let dx=+k.has('right')-+k.has('left'),dy=+k.has('down')-+k.has('up')
     if(dx||dy)this.auto=false
     const to=this.goal
@@ -211,6 +221,11 @@ export class Stage{
       c.restore();return
     }
     if(hero){c.restore();return}
+    if(this.run.phase==='concert'&&!film){
+      this.concert.paint(this,t,reduce)
+      c.restore()
+      return
+    }
     if(!film){
     c.save()
     c.translate(-round(scroll),0)

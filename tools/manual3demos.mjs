@@ -1,4 +1,4 @@
-// Keyboard-only regression for the 640×360 edition. Node 24, Playwright.
+// Keyboard-only regression for the 640×360 edition. Node 24.2+, Playwright.
 // Tab and Enter activate controls. No clicks, game-state inspection, save
 // injection, debug hooks or assisted movement. Timings use Playwright's clock.
 import assert from 'node:assert/strict'
@@ -6,6 +6,7 @@ import {mkdir, writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {chromium,webkit} from 'playwright'
 import {paths,verify} from './solve.mjs'
+import {audioMethod,observeAudio,finishTrack} from './run2d.mjs'
 assert.equal(paths.length,14)
 const [kind,url,directory]=process.argv.slice(2)
 const api={chromium,webkit}[kind]
@@ -15,7 +16,7 @@ if(!api||!url||!directory||!/^(file|https?):/.test(url))
 await mkdir(directory,{recursive:true})
 const started=Date.now()
 const summary={
-  browser:kind,started:new Date(started).toISOString(),
+  audio:audioMethod,browser:kind,started:new Date(started).toISOString(),
   target:url.startsWith('file:')?'offline':new URL(url).origin+new URL(url).pathname,
   input:'Tab, Enter, D, W, S, Space, Z', clock:'Playwright runFor',
   status:'RUNNING',chapters:[],keys:{},errors:[],warnings:[]
@@ -109,6 +110,7 @@ try{
   const context=await browser.newContext({viewport:{width:1280,height:720},locale:'it-IT'})
   if(url.startsWith('file:')) await context.setOffline(true)
   page=await context.newPage()
+  await observeAudio(page)
   page.setDefaultTimeout(4500)
   page.on('pageerror',e=>summary.errors.push('JS '+e.message))
   page.on('console',m=>{
@@ -160,6 +162,8 @@ try{
       part.boss=true
     }
     await screen('play')
+    step='concert · shortened audio'
+    part.audio=await finishTrack(page,tag,run)
     assert.match(await objective(),/varco/i)
     await down('KeyD')
     try{await run(1080)}finally{await up('KeyD')}
