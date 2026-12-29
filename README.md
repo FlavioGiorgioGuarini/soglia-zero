@@ -10,6 +10,8 @@ Usa A e D o le frecce. Spazio o W per saltare. Nei capitoli 01, 07, 08, 12 e 13 
 
 Dopo l’enigma e gli eventuali combattimenti, segui la musica fino all’ultima nota. Raccogli gli oggetti sulla linea tratteggiata, cerca gli anelli d’oro e colpisci i nemici rossi con Z. Ogni sezione del brano cambia la missione indicata in alto. E commuta tra assistenza e comandi manuali. Sbagliare interrompe la combo. Il varco finale si apre soltanto quando il lettore termina la traccia. Se stai ancora risolvendo l’enigma o affrontando un boss puoi concludere con calma.
 
+Ogni traccia ha otto vignette animate. Premi X, B sul gamepad o tocca la vignetta per attivarla sul battito e guadagnare 250 punti. A seconda della scena puoi attirare le note, respingere ostacoli, ottenere uno scudo o raddoppiare i punti per qualche secondo. Puoi rivedere le scene da Indizi → Vignette e a fine capitolo.
+
 Usa Esc per la pausa, I per gli indizi. Il salvataggio locale conserva gli oggetti, la fase, i punti e la posizione nella traccia. Riprendi torna al checkpoint. Scegliendo direttamente un capitolo cominci dalla sua introduzione. La versione 3 tiene separati i salvataggi dalle due edizioni precedenti. Opzioni per volume, muto, movimento ridotto e CRT. La copertina animata si adatta alla finestra. La superficie di gioco Canvas 640 × 360 viene ingrandita a fattori interi dove lo spazio lo consente. Su telefoni piccoli prova l’orientamento orizzontale.
 
 ## Audio e diritti
@@ -23,6 +25,8 @@ Per la sola preparazione locale usa `sh tools/import-audio.sh 01 /percorso/maste
 Node 24. Esegui `npm ci --ignore-scripts`, `npm run dev`, `npm test`, `npm run build`. Per giocare offline copia tools/local.mjs e tools/launch.command nella cartella dist e apri launch.command su Mac con Node installato tramite Homebrew. Il lanciatore locale usa la stessa cartella dist tramite Node su 127.0.0.1. La pipeline Pages pubblica dist dopo ogni push riuscito su main. Il tag v2.0.0 conserva la versione a 14 capitoli.
 
 Per il test della durata usa `node tools/duration-qa.mjs chromium http://127.0.0.1:4173/ .local/duration`. Il collaudo salta a metà e verso la fine di ogni brano e aspetta la conclusione effettiva del file. Aggiungi `--realtime` per l’ascolto integrale. I controlli in `npm test` convalidano anche la corrispondenza tra i 14 capitoli e i file audio tramite impronte SHA-256.
+
+Il comando `node tools/story-qa.mjs chromium http://127.0.0.1:4173/ .local/story` prova le 112 vignette. Avanza la posizione dei brani solo per il collaudo, attiva ciascuna scena con X o con il mouse e confronta i fotogrammi e i salvataggi.
 
 Per il percorso assistito con ascolto abbreviato usa `node tools/run2d.mjs webkit http://127.0.0.1:4173/ .local/results` dopo npm run preview. È supportato anche chromium. La variabile BROWSER_PATH può indicare un eseguibile Playwright già disponibile.
 

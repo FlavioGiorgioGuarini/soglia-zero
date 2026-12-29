@@ -1,3 +1,4 @@
+import {Sequence} from './story'
 import type {Stage} from './stage'
 import {sprite} from './sprites'
 import {relic} from './relics'
@@ -23,6 +24,7 @@ const verbs=['Segui gli echi','Accendi le idee','Rianima il vulcano','Dissolvi l
   'Accorda la voce','Riunisci le perle']
 
 export class Concert{
+  sequence=new Sequence()
   points=0
   combo=0
   objective=''
@@ -37,6 +39,7 @@ export class Concert{
   private win=0
 
   reset(s:Stage){
+    this.sequence.reset()
     this.points=Math.max(0,Number(s.run.points)||0)
     this.combo=this.cursor=this.miss=this.win=0
     this.section=this.clock=-1
@@ -93,8 +96,11 @@ export class Concert{
     const horizontal=x-s.x,vertical=abs(note.y-(s.y-31))
     // A hit can arrive just before a section changes. Credit its own phrase.
     const {part,danger}=note
-    const blast=danger&&s.attack>0&&horizontal>=-25&&horizontal<103&&vertical<65
-    if(!blast&&(abs(horizontal)>24||vertical>(danger?26:39)))return
+    const power=this.sequence.power
+    const blast=danger&&((s.attack>0&&horizontal>=-25&&horizontal<103&&vertical<65)||
+      (power==='blast'&&horizontal>-25&&horizontal<210)||(power==='shield'&&abs(horizontal)<29))
+    const pull=!danger&&power==='magnet'&&abs(horizontal)<60
+    if(!blast&&!pull&&(abs(horizontal)>24||vertical>(danger?26:39)))return
     note.used=true
     if(danger&&!blast){
       if(s.hurt>0)return
@@ -104,7 +110,7 @@ export class Concert{
     }
     const clean=abs(this.clock-note.at)<.145
     const value=(blast?120:note.star?150:60)+(clean?40:0)+10*Math.min(this.combo,15)
-    this.points+=value;this.combo++
+    this.points+=power==='double'?2*value:value;this.combo++
     let label=clean?'A TEMPO!':'+'+value
     if(this.combo%10===0)label='COMBO ×'+this.combo
     if(part.target&&part.progress<part.target&&
@@ -122,6 +128,7 @@ export class Concert{
     const audio=s.sound.song, now=audio?.currentTime??0
     const length=audio?.duration||s.sound.score.data?.duration||0
     if(!Number.isFinite(length)||length<=0)return
+    this.sequence.update(s)
     if(!this.parts.length||this.mapped!==!!s.sound.score.data)this.chart(s,now,length)
     if(!this.parts.length)return
     // A resumed checkpoint, a seek or a spoken scene must not spawn a wall
@@ -187,6 +194,7 @@ export class Concert{
     const shift=reduce?0:round(clock*this.speed)
     const x=round(s.x),y=round(s.y-31),air=s.air
     c.save()
+    this.sequence.paint(s,reduce)
     // The thin horizon and moving guide lights leave the chapter art visible.
     if(!air){
       s.rect(0,floor,640,18,ink)

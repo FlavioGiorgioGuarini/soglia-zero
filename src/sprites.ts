@@ -1,3 +1,6 @@
+import {supportA} from './supportA'
+import {supportB} from './supportB'
+import {supportC} from './supportC'
 // Each pose is an eight-frame strip. Colours are painted at scene resolution,
 // never interpolated. Nothing is loaded from the comic at runtime.
 type C = CanvasRenderingContext2D
@@ -36,6 +39,7 @@ export function sprite(c:C,id:string,x:number,y:number,t:number,pose:string,flip
 }
 
 function paint(c:C,id:string,f:number,pose:string,lip:number){
+  if(supportA(c,id,f,pose,lip)||supportB(c,id,f,pose,lip)||supportC(c,id,f,pose,lip))return
   const round=Math.round
   const rect=(x:number,y:number,w:number,h:number,col:string)=>{
     c.fillStyle=col;c.fillRect(round(x),round(y),round(w),round(h))

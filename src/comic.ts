@@ -5,7 +5,7 @@ export const comic = [
     intro: 'Piè del Bosco. La folla chiama Caparezza. Lui guarda la sua faccia sul manifesto e non si riconosce. Si chiude nella roulotte, gli manca il fiato.',
     ally: 'terra', speech: 'Il telefono vibra. Il pavimento mi viene incontro. E adesso perché dal finestrino vedo il palco diventare piccolo come un francobollo?',
     item: 'echi del palco', foe: '',
-    outro: 'Un corpo giace sul pavimento. Fuori, un Airstream identico si solleva sopra gli alberi. Il boato del festival si spegne nel vuoto.'
+    outro: 'Michele giace sul pavimento. Fuori, la roulotte sembra sollevarsi sopra gli alberi. Il boato del festival si spegne nel vuoto.'
   },
   {
     title: 'NESSUNA IDEA', song: 'Il pianeta delle idee',
@@ -19,7 +19,7 @@ export const comic = [
     intro: 'Idea ricorda un pianeta dove ogni pensiero prendeva corpo. Poi una nube nera ha coperto il cielo. Dal vulcano è sparita la Perla Focaia.',
     ally: 'idea', speech: 'Quel battito che senti era il cuore del vulcano. Un uomo di pece l’ha portato sulla Stella Opaca. Fammi pilotare. Tu prova a fidarti di me.',
     item: 'battiti del vulcano', foe: '',
-    outro: 'L’Airstream cambia rotta. Sulla Terra, la cassa della batteria batte lo stesso tempo. Nessuno sa che il cantante è a terra, dietro quella porta.'
+    outro: 'Il battito della Perla si confonde con la cassa della batteria sulla Terra. Idea prende i comandi e punta verso la Stella Opaca.'
   },
   {
     title: 'REST IN PECE', song: 'Darktar',
@@ -45,7 +45,7 @@ export const comic = [
   {
     title: 'CUORE DI CATRAME', song: 'Autovorbit',
     intro: 'L’Airstream torna alla grotta scortato da fumettisti a cavallo di matite. Ogni tratto di grafite riduce le ombre a chiazze d’inchiostro.',
-    ally: 'soldier', speech: 'Aspetta a dare il prossimo ordine! Quel bestione si è ristretto fino a stare in una boccetta. Se continuiamo a colpirlo, come lo interroghiamo?',
+    ally: 'soldier', speech: 'Fermi con le matite! Guardate com’è piccolo. Ha la faccia di uno che ha perso tutto. Abbiamo già le borracce piene. Lasciamolo parlare.',
     item: 'boccette d’inchiostro', foe: 'darktar',
     outro: 'Darktar confessa di aver inghiottito la Perla. I suoi organi sono ormai catrame. Il piccolo prigioniero sale a bordo con un otre ancora vuoto.'
   },
@@ -60,15 +60,15 @@ export const comic = [
     title: 'TUTTI AMANO IL BIONDO', song: 'Gli occhi della mente',
     intro: 'Il Biondo promette giovinezza. Tutti corrono a bere. Il Cosmonauta osa chiedere cosa ci sia in quell’acqua. La folla si gira contro di lui.',
     ally: 'blond', speech: 'Guarda come corrono alla sorgente. Nessuno ha chiesto una prova a me. A te, invece, chiederanno di dimostrare che meriti di restare vivo.',
-    item: 'gocce della fonte', foe: 'pater',
-    outro: 'Il Pater vacilla. La terra trema e la folla cerca un colpevole. I motori ripartono. Una fila di impronte nere finisce davanti al portello aperto.'
+    item: 'gocce della fonte', foe: 'blond',
+    outro: 'Magmarana torna piccola e finge un castigo divino. Il Pater si pente. Insidia trema. La roulotte decolla, ma Darktar è ancora a terra.'
   },
   {
     title: "DOV'È DARKTAR?", song: 'Come la musica elettronica',
     intro: 'Dietrofront! Darktar è rimasto su Insidia. Nel caos dei roghi il Cosmonauta si sporge dalla roulotte per afferrarlo. Stringe ancora il suo otre.',
     ally: 'darktar', speech: 'Sono tornato alla fonte. Se l’acqua mi restituisce gli organi, posso liberare la Perla senza finire nel vulcano. Lasciami almeno provare.',
     item: 'tracce di catrame', foe: '',
-    outro: 'L’acqua cade a terra. Magmarana la lecca e torna girino. Il Cosmonauta vede un volto oltre il vetro. Sulla Terra il telefono gli cade sulla fronte.'
+    outro: 'Darktar versa l’acqua. Magmarana la lecca e torna girino. Un colpo di matita ferma il Cosmonauta. Sulla Terra un telefono cade sulla fronte di Michele.'
   },
   {
     title: 'IS THIS THE NDE?', song: 'The NDE',

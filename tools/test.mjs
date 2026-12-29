@@ -31,3 +31,23 @@ for(const [i,t] of tracks.entries()){
   assert(data.cues.every(c=>c.start>=0&&c.end<=t.duration&&c.start<c.end))
 }
 console.log('PASS 14 verified sound files · 14 matching timelines')
+import {storyA} from '../src/storyA.ts'
+import {storyB} from '../src/storyB.ts'
+import {storyC} from '../src/storyC.ts'
+import {cameos} from '../src/cameos.ts'
+const story=[...storyA,...storyB,...storyC]
+assert.equal(story.length,comic.length)
+for(const scenes of story)assert.equal(scenes.length,8)
+const panels=story.flat()
+assert.equal(new Set(panels.map(p=>p[3])).size,112)
+assert.equal(new Set(panels.map(p=>p[2])).size,12)
+for(const [i,[page,actor,motif,line,action]] of panels.entries()){
+  assert.equal(page,7+2*i)
+  for(const field of [actor,motif,line,action])assert(field.trim())
+  assert(line.length<=90&&action.length<=25,'Check the speech bubble at page '+page)
+}
+for(const [key,figures] of Object.entries(cameos)){
+  assert(panels.some(p=>p[0]===Number(key)))
+  assert(figures.length>0&&figures.length<=2)
+}
+console.log('PASS 112 interactive comic spreads · '+Object.keys(cameos).length+' with secondary figures')

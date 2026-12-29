@@ -1,5 +1,7 @@
 import {titleFrame} from './title'
 import './style.css'
+import './story.css'
+import {paintStory,chapters,cast} from './story'
 import {comic} from './comic'
 import {Stage,fly,pad,fresh,type Save} from './stage'
 import {Sound} from './audio'
@@ -104,8 +106,9 @@ function levels(){
   panel('levels','Scegli il capitolo',`<div class="levels">${comic.map((p,i)=>btn('level'+(i+1),`<b>${pad(i+1)}</b><span>${p.title}<small>${p.song}</small></span>${db.complete&(1<<i)?'✓':db.runs[i].mask?'◐':''}`)).join('')}</div>`,'menu')
 }
 function credits(){
-  panel('credits','Titoli di coda',`<p>Orbit Orbit · v3.3.0<br>Un gioco di Flavio Giorgio Guarini<br>Realizzazione assistita da Codex</p>
+  panel('credits','Titoli di coda',`<p>Orbit Orbit · v3.4.0<br>Un gioco di Flavio Giorgio Guarini<br>Realizzazione assistita da Codex</p>
   <p>Adattamento indipendente da <i>Orbit Orbit</i> di Caparezza, edito da Sergio Bonelli Editore. Il percorso del disco e del manoscritto è ispirato ad <i>Attraverso l’odio</i> di Othelloman.</p>
+  <p>Soggetto e sceneggiatura del fumetto di Caparezza. Disegni di Laura Camelli, Sergio Gerasi, Nicola Mari, Renato Riccio, Stefano Tamiazzo, Riccardo Torti e Yi Yang. Copertina e design di Matteo De Longis. Copertine interne di Marco Nizzoli.</p>
   <p>Dialoghi riscritti, grafica pixel originale e suoni Web Audio. Copertina adattata in pixel art e fondali aggiuntivi creati con Higgsfield. Musiche originali incluse. Orbit Orbit di Caparezza. Proposta non ufficiale.</p>${btn('menu','Menu principale','primary')}${btn('levels','Capitoli')}`)
 }
 function options(){
@@ -142,12 +145,12 @@ function film(which:'intro'|'dialog'|'alarm'|'outro'|'ending'){
   const story={
     intro:[p.title,p.intro,'enter',fly(n)?'Decolla':'Entra'],
     dialog:[who,p.speech,'solve','Apri enigma'],
-    alarm:[names[p.foe]||p.foe,'Tieni premuto Z o Impulso e schiva i colpi. Ogni risposta apre un varco.','fight','Combatti'],
+    alarm:[names[p.foe]||p.foe,(n===4?'Apri una via di fuga nella pece.':n===7?'Disperdi le paure che assediano Darktar.':n===9?'Spezza l’incanto del Biondo.':'Resisti a Ozmoroth sulla torre.')+' Tieni premuto Z o Impulso e schiva i colpi.','fight','Combatti'],
     outro:[p.song,p.outro+(run().points?'　✦ '+run().points+' punti':''),'next',n===14?'Epilogo':'Capitolo '+pad(n+1)],
     ending:['PERLE IDEE','La pagina che credevi bianca era piena di possibilità. Le tue idee restano in orbita.　'+count(db.complete)+' / 14 capitoli attraversati.','credits','Titoli di coda']
   }[which]
   change(which,`<div class="film"><div class="filmhead"><span>${which==='outro'?'✦ FINE':which==='ending'?'EPILOGO':'CAP.'} ${pad(n)}　 /　 ${p.song}</span>${btn('menu','Menu','tiny')}</div>
-    <div class="bubble"><div><h2>${story[0]}</h2><p id="type"></p></div>${btn(story[2],story[3],'primary')}${which==='outro'?btn('again','Rigioca','tiny'):''}</div></div>`)
+    <div class="bubble"><div><h2>${story[0]}</h2><p id="type"></p></div>${btn(story[2],story[3],'primary')}${which==='outro'?btn('albumArt','Vignette','tiny')+btn('again','Rigioca','tiny'):''}</div></div>`)
   text=story[1]
   if(settings.reduced)typeAll()
   sound.fx(which==='alarm'?'hit':'warp')
@@ -157,11 +160,13 @@ function play(){
   const boss=run().phase==='boss',concert=run().phase==='concert'
   change('play',`<div class="heads"><div class="top"><div class="info"><strong>${pad(n)} / ${page().title}</strong><span id="objective"></span></div>
   <div class="actions">${btn('archive','Indizi','tiny')}${btn('pause','Ⅱ','tiny')}</div></div>
-  <div id="vitals"></div><div class="timeline"><i></i></div><button hidden id="audioRetry" data-act="retryMusic">Riprendi la musica ▶</button><div class="controls"><div class="pad">
+  <div id="vitals"></div>
+  ${concert?'<button id="storyAction" data-act="story" hidden><canvas width="160" height="80" aria-hidden="true"></canvas><span><b></b><em></em><strong></strong></span></button>':''}
+  <div id="radioLine" hidden></div><div class="timeline"><i></i></div><button hidden id="audioRetry" data-act="retryMusic">Riprendi la musica ▶</button><div class="controls"><div class="pad">
   <button data-hold="left">◀</button><button data-hold="right">▶</button>
   <button data-hold="up">${fly(n)?'▲':'Salta'}</button>${fly(n)?'<button data-hold="down">▼</button>':''}</div>
   <div class="pad">${boss||concert?'<button data-hold="fire" class="fire">Z · Impulso</button>':''}${boss?'':btn('auto','Avanza ▶','tiny auto')}</div>
-  </div><div class="help">${fly(n)?'WASD · Pilota':'A D · Muovi　 SPAZIO · Salta'}　 E · ${boss?'Colpisci':concert?'Assistenza　 Z · Impulso':'Avanza'}　 ESC · Pausa</div></div>`)
+  </div><div class="help">${fly(n)?'WASD · Pilota':'A D · Muovi　 SPAZIO · Salta'}　 E · ${boss?'Colpisci':concert?'Assistenza　 Z · Impulso　 X · Vignetta':'Avanza'}　 ESC · Pausa</div></div>`)
   hud()
 }
 function hud(){
@@ -178,16 +183,48 @@ function hud(){
   if(song&&song.currentTime>(r.at||0)+5)save()
   const beat=sound.score.data?' · '+Math.round(sound.score.data.bpm)+' BPM':''
   if(el('vitals').textContent!==life+beat)el('vitals').textContent=life+beat
+  paintCard()
   const b=ui.querySelector('.auto')
   const s=r.phase==='concert'?(stage.auto?'Manuale':'Assisti'):stage.auto?'Ferma ■':r.phase==='clear'?'Varco ▶':'Avanza ▶'
   if(b&&b.textContent!==s)b.textContent=s
 }
+let lastPaint=-1
+function paintCard(){
+  const sequence=stage.concert.sequence,shot=sequence.panel,box=el('storyAction')
+  const cut=sound.score.cut,broadcast=!!el('broadcast')
+  const radio=el('radioLine')
+  radio.hidden=!cut||broadcast||!!sound.song?.ended
+  if(!radio.hidden&&cut&&radio.dataset.at!==String(cut.start)){
+    radio.dataset.at=String(cut.start)
+    radio.textContent='◉ '+(cast[cut.actor]||'Radio')+'　'+cut.note
+  }
+  if(!box)return
+  box.hidden=!shot||broadcast
+  if(!shot||broadcast)return
+  const [page,actor,,word,verb]=shot
+  const mark=String(sequence.status),progress=sequence.queued?'2':mark
+  if(box.dataset.page!==String(page)||box.dataset.state!==progress){
+    box.dataset.page=String(page);box.dataset.mark=mark;box.dataset.state=progress
+    box.querySelector('b')!.textContent=(cast[actor]||actor)+'　'+(sequence.index+1)+'/8'
+    box.querySelector('em')!.textContent=word
+    box.querySelector('strong')!.textContent=sequence.status?'✓ '+verb:sequence.queued?'Sul prossimo battito…':'X　'+verb
+    lastPaint=-1
+  }
+  const frame=Math.floor(15*sound.clock)
+  if(frame!==lastPaint){
+    lastPaint=frame
+    const c=box.querySelector('canvas')!.getContext('2d')!
+    paintStory(c,shot,sound.clock,settings.reduced,sound.beat,sound.score.voice,sound.high,sequence.active)
+  }
+}
 function event(what:string){
   switch(what){
+    case 'page':save();break
     case 'pick':save();toast(clues[n-1][Math.min(2,count(run().mask)-1)]);break
     case 'talk':film('dialog');break
     case 'retry':toast('Riprova dal checkpoint');break
     case 'win':
+      run().entered=sound.song?.currentTime||0
       run().phase='concert'
       stage.reset();save();play()
       toast('Segui il ritmo · Schiva o colpisci con Z')
@@ -215,8 +252,19 @@ function pause(){
   panel('pause','In pausa',`<p>${page().song} · ${temporary?'Salvataggio temporaneo':'Checkpoint attivo'}</p>
    ${btn('resume','Riprendi','primary')}${btn('settings','Opzioni e audio')}${btn('restart','Ricomincia capitolo')}${btn('menu','Menu principale')}`)
 }
+let galleryFrom='',leaf=0
+function albumArt(i:number){
+  leaf=(i+8)%8
+  const [pageNo,actor,,line,verb]=chapters[n-1][leaf]
+  const inked=!!((run().pages||0)&(1<<leaf))
+  panel('book',page().song,`<div class="bookstrip">
+    <div><b>${cast[actor]||actor}</b><span>${pad(leaf+1)} / 08</span></div>
+    <canvas id="bookFrame" width="160" height="80" aria-label="${cast[actor]||actor}"></canvas>
+    <p>${line}</p><small>${inked?'✦ ':''}${verb}　·　pp. ${pageNo}–${pageNo+1}</small>
+    <div class="leafnav">${btn('leafPrev','◀','tiny')}${btn('bookBack','Indietro','tiny')}${btn('leafNext','▶','tiny')}</div></div>`)
+}
 function archive(){
-  panel('archive','Taccuino',clues[n-1].map((c,i)=>`<p>${pad(i+1)} · ${run().mask&(1<<i)?c:'Da scoprire'}</p>`).join('')+btn('disc','Disco e manoscritto　'+count(db.records)+'/14')+btn('play','Torna al gioco','primary'))
+  panel('archive','Taccuino',clues[n-1].map((c,i)=>`<p>${pad(i+1)} · ${run().mask&(1<<i)?c:'Da scoprire'}</p>`).join('')+btn('albumArt','Vignette　'+count(run().pages||0)+'/8')+btn('disc','Disco e manoscritto　'+count(db.records)+'/14')+btn('play','Torna al gioco','primary'))
 }
 function action(a:string){
   sound.unlock();if(!sound.song)sound.fx('tap')
@@ -224,7 +272,7 @@ function action(a:string){
     case 'cover':ui.querySelector('.home')?.classList.toggle('clean');return
     case 'full':if(document.fullscreenElement)void document.exitFullscreen();else if(document.documentElement.requestFullscreen)void document.documentElement.requestFullscreen().catch(()=>toast('Schermo intero non disponibile'));else toast('Usa lo schermo intero del browser');return
     case 'menu':home();return
-    case 'levels':levels();return
+    case 'levels':if(sound.id)sound.track(0);levels();return
     case 'new':if(db.last){panel('reset','Nuova partita',btn('erase','Azzera i progressi e riparti','primary'),'menu');return}begin(1);return
     case 'erase':db=empty();begin(1);return
     case 'continue':begin(db.last);return
@@ -234,6 +282,7 @@ function action(a:string){
       if(a==='play'&&stage.x>=1290&&run().phase==='roam'&&run().mask===7)stage.x=1250
       play();return
     case 'auto':stage.use();return
+    case 'story':if(mode==='play'&&run().phase==='concert')stage.concert.sequence.trigger(stage);return
     case 'skip':skipUntil=sound.score.cut?.end??0;return
     case 'pause':pause();return
     case 'resume':sound.resume();if(lastMode==='play')play();else film(lastMode as 'dialog'|'alarm'|'intro'|'outro'|'ending');return
@@ -248,6 +297,14 @@ function action(a:string){
     case 'credits':credits();return
     case 'test':sound.fx('warp');return
     case 'archive':archive();return
+    case 'albumArt':galleryFrom=mode;albumArt(0);return
+    case 'leafPrev':albumArt(leaf-1);return
+    case 'leafNext':albumArt(leaf+1);return
+    case 'bookBack':
+      if(galleryFrom==='outro')film('outro')
+      else if(galleryFrom==='levels')levels()
+      else archive()
+      return
     case 'disc':{
       panel('disc','Disco e manoscritto','<div id="deck"></div>'+btn('archive','◀ Indizi')+btn('play','Torna al gioco'))
       const bit=1<<(n-1)
@@ -305,12 +362,14 @@ addEventListener('keydown',e=>{
     if(mode==='play')pause()
     else if(mode==='pause')action('resume')
     else if(mode==='settings')action('apply')
+    else if(mode==='book')action('bookBack')
     else if(['archive','puzzle','disc'].includes(mode))action('play')
     else home()
     return
   }
   if(mode==='play'){
     if(e.code==='KeyE'&&run().phase!=='boss'){action('auto');return}
+    if(e.code==='KeyX'){action('story');return}
     if(e.code==='KeyI'){archive();return}
     if(controls[e.code]){e.preventDefault();press(controls[e.code])}
   }else if(e.code==='Enter'&&document.activeElement===document.body)ui.querySelector<HTMLButtonElement>('.primary')?.click()
@@ -345,6 +404,7 @@ function controller(){
       if(on)stage.keys.add(name);else stage.keys.delete(name)
     }
     if(edge(3))action('auto')
+    if(edge(1))action('story')
   }else{
     const list=Array.from(ui.querySelectorAll('button'))
     const i=list.indexOf(document.activeElement as HTMLButtonElement)
@@ -387,7 +447,8 @@ function frame(ms:number){
         const x=Math.floor(age*42)
         if(x>typed){typed=x;el('type').textContent=text.slice(0,x)}
       }
-      if(mode==='menu')titleFrame(el('panorama') as HTMLCanvasElement,stage.art.cover,time,settings.reduced)
+      if(mode==='book')paintStory((el('bookFrame') as HTMLCanvasElement).getContext('2d')!,chapters[n-1][leaf],age,settings.reduced,sound.beat,sound.score.voice,sound.high,age%4>3)
+      else if(mode==='menu')titleFrame(el('panorama') as HTMLCanvasElement,stage.art.cover,time,settings.reduced)
       else if(age<.2||['play','intro','dialog','outro','ending','alarm','settings'].includes(mode))stage.paint(time,onAir?'broadcast':mode,age,settings.reduced)
     }
   }

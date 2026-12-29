@@ -8,7 +8,7 @@ import type {Sound} from './audio'
 
 export const fly=(n:number)=>[1,7,8,12,13].includes(n)
 export type Phase='roam'|'concert'|'boss'|'clear'|'done'
-export type Save={mask:number,phase:Phase,at?:number,points?:number}
+export type Save={mask:number,phase:Phase,at?:number,points?:number,pages?:number,entered?:number}
 export const fresh=():Save=>({mask:0,phase:'roam'})
 export const clamp=(n:number,l:number,h:number)=>Math.max(l,Math.min(h,n))
 export const pad=(n:number)=>('0'+n).slice(-2)
